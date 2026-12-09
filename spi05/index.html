@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="『SPI 非言語 計算ドリル⑤ 速解きドリル（1問60秒）100問』（akira books）専用のWeb解答用紙。章を選んで答えを入れて答え合わせし、章ごとの正答数・型ごとの結果・目安60秒以内で解けたかの記録を確認できます。">
+<style>html{color-scheme:light dark}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>SPI 非言語 計算ドリル⑤ 速解きドリル（1問60秒）解答用紙</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+  :root {
+    --paper: #f7f6f2;
+    --surface: #ffffff;
+    --line: #d9d6cc;
+    --ink: #1f2430;
+    --muted: #6f7686;
+    --accent: #8c1e42;
+    --accent-ink: #ffffff;
+    --pick: #ffc400;
+    --pick-ink: #1f2430;
+    --ok: #2e7d4f;
+    --ng: #c0392b;
+    --ok-bg: #e4f3ea;
+    --ng-bg: #fae3e0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #14181f; --surface: #1d2330; --line: #323a4a; --ink: #e6e9ef; --muted: #98a1b3;
+      --accent: #e08aa8; --accent-ink: #0f1520; --pick: #ffc400; --pick-ink: #1f2430;
+      --ok: #6fcf97; --ng: #ef8a7c; --ok-bg: #1d3a2a; --ng-bg: #472521;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #14181f; --surface: #1d2330; --line: #323a4a; --ink: #e6e9ef; --muted: #98a1b3;
+    --accent: #e08aa8; --accent-ink: #0f1520; --pick: #ffc400; --pick-ink: #1f2430;
+    --ok: #6fcf97; --ng: #ef8a7c; --ok-bg: #1d3a2a; --ng-bg: #472521;
+  }
+  body { background: var(--paper); color: var(--ink); font-family: "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", sans-serif; font-size: 15px; line-height: 1.5; }
+  .wrap { max-width: 760px; margin: 0 auto; padding-inline: 16px; padding-block: 0 48px; }
+  header.bar { position: static; top: env(safe-area-inset-top, 0px); background: var(--paper); border-bottom: 1px solid var(--line); z-index: 5; padding-block: 10px 8px; }
+  header h1 { font-size: 1.05rem; margin: 0 0 2px; font-weight: 700; text-wrap: balance; }
+  header .sub { font-size: 0.8rem; color: var(--muted); margin: 0 0 8px; }
+  .prog { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+  .prog .track { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .prog .fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 6px 12px; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  button.danger { color: var(--ng); }
+  .score { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .score.hidden-score { display: none; }
+  section.ch { margin-top: 22px; }
+  .sum { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 8px 0; font-size: 0.88rem; }
+  .sum:empty { display: none; }
+  .sum ul { margin: 4px 0 0; padding-left: 1.2em; }
+  section.ch h2 { font-size: 0.95rem; margin: 0 0 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
+  section.ch h2 .chscore { font-size: 0.8rem; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .row { display: grid; grid-template-columns: 3.2em 1fr auto; gap: 6px 10px; align-items: center; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  .row .no { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .row .ttl { font-size: 0.88rem; color: var(--ink); }
+  .row .ttl .d { color: var(--muted); font-size: 0.75rem; margin-left: 4px; letter-spacing: 0.05em; }
+  .row .choices { display: flex; gap: 4px; }
+  .row .choices button { width: 2.2em; padding: 4px 0; text-align: center; }
+  .row .choices button[aria-pressed="true"] { background: var(--pick); color: var(--pick-ink); border-color: var(--pick); font-weight: 700; }
+  .row .mark { grid-column: 1 / -1; font-size: 0.85rem; padding: 2px 6px; border-radius: 4px; display: none; }
+  body.checked .row.ok .mark { display: block; background: var(--ok-bg); color: var(--ok); }
+  body.checked .row.ng .mark { display: block; background: var(--ng-bg); color: var(--ng); }
+  body.checked .row.none .mark { display: block; color: var(--muted); }
+  body.only-unanswered .row.answered { display: none; }
+  .note { font-size: 0.8rem; color: var(--muted); margin-top: 18px; }
+  @media (max-width: 480px) {
+    .row { grid-template-columns: 3em 1fr; }
+    .row .choices { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .prog .fill { transition: none; } }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  .row { grid-template-columns: 3.4em 1fr auto auto; }
+  .row .tm { font-size: 0.8rem; padding: 4px 8px; white-space: nowrap; }
+  .row .tm[aria-pressed="true"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); font-weight: 700; }
+  .row .ttl .tp { display: block; color: var(--muted); font-size: 0.75rem; }
+  .sum table { border-collapse: collapse; margin-top: 4px; font-size: 0.82rem; width: 100%; }
+  .sum th, .sum td { border: 1px solid var(--line); padding: 2px 6px; text-align: center; font-variant-numeric: tabular-nums; }
+  .sum td.l, .sum th.l { text-align: left; }
+  @media (max-width: 480px) {
+    .row { grid-template-columns: 3em 1fr; }
+    .row .tm { grid-column: 1 / -1; justify-self: start; }
+  }
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="bar">
+    <h1>SPI 非言語 計算ドリル⑤ 速解きドリル（1問60秒）100問 解答用紙</h1>
+    <p class="sub">章を選んで答えを入れ、答え合わせすると、章ごとの正答数・型ごとの結果・復習に戻る章が出ます。「60秒以内」ボタンは、自分で計って目安60秒以内に解けたかの記録です。未回答の問題の正解は表示しません。記録はこの端末のブラウザにだけ保存されます。</p>
+    <div class="prog"><span id="done">0</span>/<span id="total">100</span><div class="track"><div class="fill" id="fill"></div></div><span class="score hidden-score" id="score"></span></div>
+    <div class="tabs" id="tabs" role="group" aria-label="章を選ぶ"></div>
+    <div class="actions">
+      <button class="primary" id="btnCheck">全部を答え合わせ</button>
+      <button id="btnHide" hidden>結果を隠す</button>
+      <button id="btnFilter" aria-pressed="false">未回答だけ表示</button>
+      <button class="danger" id="btnReset">すべてクリア</button>
+    </div>
+  </header>
+  <div id="chapters"></div>
+  <p class="note">選択肢のボタンをもう一度押すと選択を取り消せます。「60秒以内」はもう一度押すと外れます。見出し横の「章をクリア」でその章だけやり直せます。著者 akira books（<a href="https://x.com/akira__books">X @akira__books</a>）</p>
+</div>
+
+<script>
+(function () {
+  var DATA = [{"no": 1, "ch": 1, "chn": "第1章　選択肢から逆算・代入", "tip": "選択肢を代入", "sub": "特殊算・整数", "title": "文具店で買ったボールペンとノートの数", "d": 1, "n": 5, "a": "オ", "back": "①第7章 集合・整数・特殊算"}, {"no": 2, "ch": 1, "chn": "第1章　選択肢から逆算・代入", "tip": "選択肢を代入", "sub": "特殊算・整数", "title": "父母の年齢の和が子ども2人の和の3倍になる年", "d": 2, "n": 5, "a": "ウ", "back": "①第7章 集合・整数・特殊算"}, {"no": 3, "ch": 1, "chn": "第1章　選択肢から逆算・代入", "tip": "選択肢を条件で消す", "sub": "特殊算・整数", "title": "焼いたクッキーを小袋に分けるときの袋の数", "d": 1, "n": 5, "a": "エ", "back": "①第7章 集合・整数・特殊算"}, {"no": 4, "ch": 1, "chn": "第1章　選択肢から逆算・代入", "tip": "選択肢を代入", "sub": "損益算・割引", "title": "家具店のいすの原価を値引き後の利益から求める", "d": 2, "n": 5, "a": "ウ", "back": "①第2章 損益算・割引・精算"}, {"no": 5, "ch": 1, "chn": "第1章　選択肢から逆算・代入", "tip": "選択肢を代入", "sub": "濃度", "title": "野菜の塩漬けに使う塩水に加える食塩の量", "d": 1, "n": 5, "a": "イ", "back": "①第1章 割合と比・濃度"}, {"no": 6, "ch": 1, "chn": "第1章　選択肢から逆算・代入", "tip": "選択肢を代入", "sub": "速さ", "title": "家族旅行の列車の長さを鉄橋とトンネルから求める", "d": 2, "n": 5, "a": "イ", "back": "①第3章 速さ（旅人算・通過算・流水算）"}, {"no": 7, "ch": 1, "chn": "第1章　選択肢から逆算・代入", "tip": "選択肢を代入", "sub": "仕事算", "title": "庭の草取りを父から子へ交代したときの父の日数", "d": 2, "n": 5, "a": "ア", "back": "①第4章 仕事算"}, {"no": 8, "ch": 1, "chn": "第1章　選択肢から逆算・代入", "tip": "選択肢を代入", "sub": "場合の数", "title": "料理教室で全員と握手した回数から参加者の人数", "d": 1, "n": 5, "a": "オ", "back": "①第5章 場合の数"}, {"no": 9, "ch": 1, "chn": "第1章　選択肢から逆算・代入", "tip": "選択肢を条件で消す", "sub": "割合・比", "title": "兄が弟にお金を渡したあとの所持金の比", "d": 1, "n": 5, "a": "イ", "back": "①第1章 割合と比・濃度"}, {"no": 10, "ch": 1, "chn": "第1章　選択肢から逆算・代入", "tip": "選択肢を代入", "sub": "平均", "title": "青果店でりんごになしを加えたときの平均の重さ", "d": 2, "n": 5, "a": "エ", "back": "①第1章 割合と比・濃度"}, {"no": 11, "ch": 1, "chn": "第1章　選択肢から逆算・代入", "tip": "選択肢を代入", "sub": "確率", "title": "あめの袋で2個とも赤い包みになる確率から赤の個数", "d": 3, "n": 5, "a": "エ", "back": "①第6章 確率"}, {"no": 12, "ch": 1, "chn": "第1章　選択肢から逆算・代入", "tip": "選択肢を条件で消す", "sub": "損益算・割引", "title": "パン屋の閉店前の半額セールと定価で売れた個数", "d": 3, "n": 5, "a": "ア", "back": "①第2章 損益算・割引・精算"}, {"no": 13, "ch": 1, "chn": "第1章　選択肢から逆算・代入", "tip": "選択肢を代入", "sub": "表（空欄の推測）", "title": "家計簿の平均から空欄になった4月の食費", "d": 3, "n": 5, "a": "エ", "back": "③第3章 空欄の推測"}, {"no": 14, "ch": 1, "chn": "第1章　選択肢から逆算・代入", "tip": "選択肢を代入", "sub": "速さ", "title": "歩く速さを変えたときの遅れと早着からドラッグストアまでの道のり", "d": 3, "n": 5, "a": "オ", "back": "①第3章 速さ（旅人算・通過算・流水算）"}, {"no": 15, "ch": 2, "chn": "第2章　概算・桁・端数で絞る", "tip": "概算で絞る", "sub": "割合・比", "title": "ネットスーパーで配達時間を指定した注文の割合", "d": 1, "n": 5, "a": "ウ", "back": "①第1章 割合と比・濃度"}, {"no": 16, "ch": 2, "chn": "第2章　概算・桁・端数で絞る", "tip": "一の位・端数で絞る", "sub": "損益算・割引", "title": "ホームセンターで園芸用品をまとめ買いした代金", "d": 1, "n": 5, "a": "オ", "back": "①第2章 損益算・割引・精算"}, {"no": 17, "ch": 2, "chn": "第2章　概算・桁・端数で絞る", "tip": "概算で絞る", "sub": "表（増減率）", "title": "青果店のキャベツの販売額の増加率", "d": 2, "n": 5, "a": "ア", "back": "③第2章 増減・増加率"}, {"no": 18, "ch": 2, "chn": "第2章　概算・桁・端数で絞る", "tip": "倍数・割り切れで絞る", "sub": "特殊算・整数", "title": "料理教室の参加者数を男女比と初参加の割合から求める", "d": 1, "n": 5, "a": "イ", "back": "①第7章 集合・整数・特殊算"}, {"no": 19, "ch": 2, "chn": "第2章　概算・桁・端数で絞る", "tip": "概算で絞る", "sub": "表（割合・構成比）", "title": "コンビニの18〜22時の客数を構成比から求める", "d": 2, "n": 5, "a": "ウ", "back": "③第1章 割合・構成比"}, {"no": 20, "ch": 2, "chn": "第2章　概算・桁・端数で絞る", "tip": "概算で絞る", "sub": "速さ", "title": "ショッピングモールまで車で行ったときの平均の速さ", "d": 2, "n": 5, "a": "ア", "back": "①第3章 速さ（旅人算・通過算・流水算）"}, {"no": 21, "ch": 2, "chn": "第2章　概算・桁・端数で絞る", "tip": "概算で絞る", "sub": "表（単位あたり）", "title": "部活動別の表から野球部の部員1人あたりの活動費", "d": 1, "n": 5, "a": "オ", "back": "③第4章 単位あたりの量"}, {"no": 22, "ch": 2, "chn": "第2章　概算・桁・端数で絞る", "tip": "仮の平均", "sub": "平均", "title": "書道教室の6回分の練習時間の平均", "d": 1, "n": 5, "a": "ア", "back": "①第7章 集合・整数・特殊算"}, {"no": 23, "ch": 2, "chn": "第2章　概算・桁・端数で絞る", "tip": "倍数・割り切れで絞る", "sub": "割合・比", "title": "吹奏楽部の1年生の初心者の人数", "d": 2, "n": 5, "a": "ウ", "back": "①第1章 割合と比・濃度"}, {"no": 24, "ch": 2, "chn": "第2章　概算・桁・端数で絞る", "tip": "概算で絞る", "sub": "損益算・割引", "title": "ダンス部の公演タオルの仕入れ総額に対する利益の割合", "d": 2, "n": 5, "a": "オ", "back": "①第2章 損益算・割引・精算"}, {"no": 25, "ch": 2, "chn": "第2章　概算・桁・端数で絞る", "tip": "倍数・割り切れで絞る", "sub": "特殊算・整数", "title": "3つの習い事教室のミニ発表会が次にそろう日", "d": 1, "n": 5, "a": "エ", "back": "①第7章 集合・整数・特殊算"}, {"no": 26, "ch": 2, "chn": "第2章　概算・桁・端数で絞る", "tip": "一の位・端数で絞る", "sub": "表（空欄の推測）", "title": "学年・クラス別の貸出冊数の表の空欄", "d": 2, "n": 5, "a": "イ", "back": "③第3章 空欄の推測"}, {"no": 27, "ch": 2, "chn": "第2章　概算・桁・端数で絞る", "tip": "概算で絞る", "sub": "濃度", "title": "理科の実験で2種類の食塩水と水を混ぜた濃度", "d": 3, "n": 5, "a": "ア", "back": "①第1章 割合と比・濃度"}, {"no": 28, "ch": 2, "chn": "第2章　概算・桁・端数で絞る", "tip": "概算で絞る", "sub": "表（指数）", "title": "入部希望者数の指数から2つの部の希望者の差", "d": 3, "n": 5, "a": "エ", "back": "③第6章 指数・比率の表"}, {"no": 29, "ch": 3, "chn": "第3章　比で解く", "tip": "速さの比", "sub": "速さ", "title": "校庭のトラックを反対向きに走る2人が出会うまで", "d": 1, "n": 5, "a": "ウ", "back": "①第3章 速さ（旅人算・通過算・流水算）"}, {"no": 30, "ch": 3, "chn": "第3章　比で解く", "tip": "速さの比", "sub": "速さ", "title": "陸上部の1,500m走で先頭がゴールしたときの3人目の位置", "d": 3, "n": 5, "a": "オ", "back": "①第3章 速さ（旅人算・通過算・流水算）"}, {"no": 31, "ch": 3, "chn": "第3章　比で解く", "tip": "速さの比", "sub": "速さ", "title": "遠足で先に出発した班を自転車で追いかける", "d": 2, "n": 5, "a": "イ", "back": "①第3章 速さ（旅人算・通過算・流水算）"}, {"no": 32, "ch": 3, "chn": "第3章　比で解く", "tip": "仕事量を公倍数で置く", "sub": "仕事算", "title": "文化祭の立て看板づくりで途中に1人が休んだ日数", "d": 2, "n": 5, "a": "ア", "back": "①第4章 仕事算"}, {"no": 33, "ch": 3, "chn": "第3章　比で解く", "tip": "仕事量を公倍数で置く", "sub": "仕事算", "title": "学校のプールの排水ポンプで小1台だけの時間", "d": 3, "n": 5, "a": "エ", "back": "①第4章 仕事算"}, {"no": 34, "ch": 3, "chn": "第3章　比で解く", "tip": "比をそろえる", "sub": "割合・比", "title": "バドミントン部の学年別の人数を2つの比から求める", "d": 1, "n": 5, "a": "エ", "back": "①第1章 割合と比・濃度"}, {"no": 35, "ch": 3, "chn": "第3章　比で解く", "tip": "割合を比に直す", "sub": "割合・比", "title": "部費を出したPとQの所持金", "d": 2, "n": 5, "a": "ア", "back": "①第1章 割合と比・濃度"}, {"no": 36, "ch": 3, "chn": "第3章　比で解く", "tip": "割合を比に直す", "sub": "損益算・割引", "title": "購買部のジャージを2通りに値引きしたときの原価", "d": 2, "n": 5, "a": "イ", "back": "①第2章 損益算・割引・精算"}, {"no": 37, "ch": 3, "chn": "第3章　比で解く", "tip": "割合を比に直す", "sub": "濃度", "title": "調理実習で塩水を煮詰めて濃くする", "d": 1, "n": 5, "a": "イ", "back": "①第1章 割合と比・濃度"}, {"no": 38, "ch": 3, "chn": "第3章　比で解く", "tip": "仕事量を公倍数で置く", "sub": "仕事算", "title": "部室の片付けをQ1人でしたときの時間", "d": 1, "n": 5, "a": "ウ", "back": "①第4章 仕事算"}, {"no": 39, "ch": 3, "chn": "第3章　比で解く", "tip": "割合を比に直す", "sub": "割合・比", "title": "合宿で交通費と宿泊費を払う前の所持金", "d": 2, "n": 5, "a": "ウ", "back": "①第1章 割合と比・濃度"}, {"no": 40, "ch": 3, "chn": "第3章　比で解く", "tip": "速さの比", "sub": "速さ", "title": "習い事の教室までの行きと帰りで速さが違う往復", "d": 1, "n": 5, "a": "オ", "back": "①第3章 速さ（旅人算・通過算・流水算）"}, {"no": 41, "ch": 3, "chn": "第3章　比で解く", "tip": "比をそろえる", "sub": "精算・分割払い", "title": "歓迎会の費用を3人が比で負担するときの精算", "d": 1, "n": 5, "a": "ア", "back": "①第2章 損益算・割引・精算"}, {"no": 42, "ch": 3, "chn": "第3章　比で解く", "tip": "比をそろえる", "sub": "表（単位あたり）", "title": "P店とQ店の6月の客単価を比べる", "d": 3, "n": 5, "a": "イ", "back": "③第4章 単位あたりの量"}, {"no": 43, "ch": 3, "chn": "第3章　比で解く", "tip": "仕事量を公倍数で置く", "sub": "仕事算", "title": "洗浄タンクに片方の管を先に開けて水を入れる時間", "d": 2, "n": 5, "a": "オ", "back": "①第4章 仕事算"}, {"no": 44, "ch": 4, "chn": "第4章　図にする", "tip": "てんびん図", "sub": "濃度", "title": "倉庫の清掃用に2種類の洗浄液を混ぜる量", "d": 1, "n": 5, "a": "イ", "back": "①第1章 割合と比・濃度"}, {"no": 45, "ch": 4, "chn": "第4章　図にする", "tip": "てんびん図", "sub": "平均", "title": "2つの営業所の平均残業時間から人数を求める", "d": 2, "n": 5, "a": "エ", "back": "①第1章 割合と比・濃度"}, {"no": 46, "ch": 4, "chn": "第4章　図にする", "tip": "てんびん図", "sub": "割合・比", "title": "社内カフェのブレンドに使う高いほうのコーヒー豆の量", "d": 1, "n": 5, "a": "ア", "back": "①第1章 割合と比・濃度"}, {"no": 47, "ch": 4, "chn": "第4章　図にする", "tip": "面積図", "sub": "特殊算・整数", "title": "平日と休日で時給が違うアルバイトの休日の勤務時間", "d": 1, "n": 5, "a": "ウ", "back": "①第7章 集合・整数・特殊算"}, {"no": 48, "ch": 4, "chn": "第4章　図にする", "tip": "面積図", "sub": "速さ", "title": "外回りの営業で途中から自転車に乗りかえたときの歩いた時間", "d": 2, "n": 5, "a": "イ", "back": "①第3章 速さ（旅人算・通過算・流水算）"}, {"no": 49, "ch": 4, "chn": "第4章　図にする", "tip": "線分図", "sub": "特殊算・整数", "title": "オフィス用に買ったプリンターとシュレッダーの代金", "d": 1, "n": 5, "a": "エ", "back": "①第7章 集合・整数・特殊算"}, {"no": 50, "ch": 4, "chn": "第4章　図にする", "tip": "線分図", "sub": "割合・比", "title": "2つの倉庫に同じ数ずつ入荷して在庫の比が変わる", "d": 2, "n": 5, "a": "イ", "back": "①第1章 割合と比・濃度"}, {"no": 51, "ch": 4, "chn": "第4章　図にする", "tip": "線分図", "sub": "速さ", "title": "構内コースを往復する2台の運搬ロボットが2回目に出会う時刻", "d": 3, "n": 5, "a": "オ", "back": "①第3章 速さ（旅人算・通過算・流水算）"}, {"no": 52, "ch": 4, "chn": "第4章　図にする", "tip": "ベン図・2×2の表", "sub": "集合", "title": "3つの研修のうちちょうど2つを受講した社員の人数", "d": 3, "n": 5, "a": "オ", "back": "①第7章 集合・整数・特殊算"}, {"no": 53, "ch": 4, "chn": "第4章　図にする", "tip": "ベン図・2×2の表", "sub": "集合", "title": "アルバイトの男女別の運転免許の有無", "d": 1, "n": 5, "a": "ウ", "back": "①第7章 集合・整数・特殊算"}, {"no": 54, "ch": 4, "chn": "第4章　図にする", "tip": "てんびん図", "sub": "損益算・割引", "title": "利益率の違う2つの商品の販売個数を全体の利益率から求める", "d": 2, "n": 5, "a": "ア", "back": "①第2章 損益算・割引・精算"}, {"no": 55, "ch": 4, "chn": "第4章　図にする", "tip": "線分図", "sub": "精算・分割払い", "title": "出張の旅費を2人が立て替えたときの精算", "d": 2, "n": 5, "a": "ア", "back": "①第2章 損益算・割引・精算"}, {"no": 56, "ch": 4, "chn": "第4章　図にする", "tip": "線分図", "sub": "速さ", "title": "ラフティング研修のボートの下りと上りの速さから静水時の速さ", "d": 1, "n": 5, "a": "エ", "back": "①第3章 速さ（旅人算・通過算・流水算）"}, {"no": 57, "ch": 4, "chn": "第4章　図にする", "tip": "線分図", "sub": "特殊算・整数", "title": "展示会で配るタオルの予定枚数を余りと不足から求める", "d": 3, "n": 5, "a": "ウ", "back": "①第7章 集合・整数・特殊算"}, {"no": 58, "ch": 5, "chn": "第5章　数え方の近道", "tip": "余事象", "sub": "場合の数", "title": "社員証の4桁の暗証番号で同じ数字を2回以上使うもの", "d": 2, "n": 5, "a": "ウ", "back": "①第5章 場合の数"}, {"no": 59, "ch": 5, "chn": "第5章　数え方の近道", "tip": "余事象", "sub": "確率", "title": "社内レクリエーションでサイコロ3個の目の積が偶数になる確率", "d": 1, "n": 5, "a": "オ", "back": "①第6章 確率"}, {"no": 60, "ch": 5, "chn": "第5章　数え方の近道", "tip": "余事象", "sub": "確率", "title": "備品の箱から同時に3本取り出すペンに赤が少なくとも1本ある確率", "d": 2, "n": 5, "a": "エ", "back": "①第6章 確率"}, {"no": 61, "ch": 5, "chn": "第5章　数え方の近道", "tip": "ひとまとめ・すき間", "sub": "場合の数", "title": "観光バスの記念撮影で家族3人が続けて並ぶ並び方", "d": 1, "n": 5, "a": "エ", "back": "①第5章 場合の数"}, {"no": 62, "ch": 5, "chn": "第5章　数え方の近道", "tip": "ひとまとめ・すき間", "sub": "場合の数", "title": "観光列車の一列の展望席に女性どうしが隣り合わずに座る座り方", "d": 2, "n": 5, "a": "ウ", "back": "①第5章 場合の数"}, {"no": 63, "ch": 5, "chn": "第5章　数え方の近道", "tip": "対称性で割る", "sub": "場合の数", "title": "市民マラソンで6人の到着順のうちPがQより先になる順番", "d": 1, "n": 5, "a": "ア", "back": "①第5章 場合の数"}, {"no": 64, "ch": 5, "chn": "第5章　数え方の近道", "tip": "対称性で割る", "sub": "確率", "title": "お祭りの屋台でPの出す目がQより大きい確率", "d": 1, "n": 5, "a": "イ", "back": "①第6章 確率"}, {"no": 65, "ch": 5, "chn": "第5章　数え方の近道", "tip": "対称性で割る", "sub": "場合の数", "title": "記念パレードで3台の山車が決まった順に通る通り方", "d": 2, "n": 5, "a": "イ", "back": "①第5章 場合の数"}, {"no": 66, "ch": 5, "chn": "第5章　数え方の近道", "tip": "積で一度に数える", "sub": "場合の数", "title": "観光マップの4つの地区を5色以内で塗り分ける", "d": 3, "n": 5, "a": "オ", "back": "①第5章 場合の数"}, {"no": 67, "ch": 5, "chn": "第5章　数え方の近道", "tip": "余事象", "sub": "確率", "title": "バスレクで硬貨5枚を投げて表と裏の両方が出る確率", "d": 1, "n": 5, "a": "ウ", "back": "①第6章 確率"}, {"no": 68, "ch": 5, "chn": "第5章　数え方の近道", "tip": "対称性で割る", "sub": "場合の数", "title": "湖の観光ボートに6人が2人ずつ乗る分け方", "d": 3, "n": 5, "a": "エ", "back": "①第5章 場合の数"}, {"no": 69, "ch": 5, "chn": "第5章　数え方の近道", "tip": "余事象", "sub": "確率", "title": "2つの観光イベントの抽選で少なくとも一方に当選する確率", "d": 2, "n": 5, "a": "オ", "back": "①第6章 確率"}, {"no": 70, "ch": 5, "chn": "第5章　数え方の近道", "tip": "積で一度に数える", "sub": "場合の数", "title": "碁盤の目の観光地区でホテルから公園を通って美術館へ行く道順", "d": 2, "n": 5, "a": "オ", "back": "①第5章 場合の数"}, {"no": 71, "ch": 5, "chn": "第5章　数え方の近道", "tip": "ひとまとめ・すき間", "sub": "場合の数", "title": "展望台の7席のベンチに3人が間をあけて座る座り方", "d": 2, "n": 5, "a": "エ", "back": "①第5章 場合の数"}, {"no": 72, "ch": 5, "chn": "第5章　数え方の近道", "tip": "余事象", "sub": "確率", "title": "旅行グループ3人のうち少なくとも2人が同じ曜日生まれの確率", "d": 3, "n": 5, "a": "ア", "back": "①第6章 確率"}, {"no": 73, "ch": 6, "chn": "第6章　表は全部計算しない", "tip": "大小だけ比べる", "sub": "表（単位あたり）", "title": "5つの宿で1室あたりの宿泊者数が最も多い宿", "d": 1, "n": 5, "a": "ウ", "back": "③第4章 単位あたりの量"}, {"no": 74, "ch": 6, "chn": "第6章　表は全部計算しない", "tip": "大小だけ比べる", "sub": "表（増減率）", "title": "5つの道の駅で売上の増加率が最も大きい道の駅", "d": 1, "n": 5, "a": "エ", "back": "③第2章 増減・増加率"}, {"no": 75, "ch": 6, "chn": "第6章　表は全部計算しない", "tip": "基準との差で比べる", "sub": "表（空欄の推測）", "title": "お祭り5日間の来場者数の平均から空欄の日を求める", "d": 2, "n": 5, "a": "ウ", "back": "③第3章 空欄の推測"}, {"no": 76, "ch": 6, "chn": "第6章　表は全部計算しない", "tip": "必要な数だけ拾う", "sub": "表（クロス集計・複数の表）", "title": "観光ツアーに電車で来た参加者のうち60代の割合", "d": 1, "n": 5, "a": "イ", "back": "③第5章 複数の表・クロス集計"}, {"no": 77, "ch": 6, "chn": "第6章　表は全部計算しない", "tip": "大小だけ比べる", "sub": "表（割合・構成比）", "title": "5つの観光地で外国人客の数が最も多い観光地", "d": 2, "n": 5, "a": "オ", "back": "③第1章 割合・構成比"}, {"no": 78, "ch": 6, "chn": "第6章　表は全部計算しない", "tip": "記述は1つずつ概算で判定", "sub": "表（記述の正誤）", "title": "路線バス4路線の乗客数の増加率と前年比についての正誤", "d": 3, "n": 5, "a": "イ", "back": "③第7章 記述の正誤"}, {"no": 79, "ch": 6, "chn": "第6章　表は全部計算しない", "tip": "基準との差で比べる", "sub": "表（指数）", "title": "6つの商店街で基準年より通行量が20%以上増えた数", "d": 1, "n": 5, "a": "ア", "back": "③第6章 指数・比率の表"}, {"no": 80, "ch": 6, "chn": "第6章　表は全部計算しない", "tip": "必要な数だけ拾う", "sub": "表（クロス集計・複数の表）", "title": "土産店のご当地クッキーの土曜日と日曜日の売上の差", "d": 2, "n": 5, "a": "ア", "back": "③第5章 複数の表・クロス集計"}, {"no": 81, "ch": 6, "chn": "第6章　表は全部計算しない", "tip": "大小だけ比べる", "sub": "表（単位あたり）", "title": "5つの図書館の登録者1人あたりの蔵書数が2番目に多い館", "d": 1, "n": 5, "a": "エ", "back": "③第4章 単位あたりの量"}, {"no": 82, "ch": 6, "chn": "第6章　表は全部計算しない", "tip": "記述は1つずつ概算で判定", "sub": "表（記述の正誤）", "title": "スポーツクラブの年代別構成比と会員数の記述の正誤", "d": 3, "n": 5, "a": "オ", "back": "③第7章 記述の正誤"}, {"no": 83, "ch": 6, "chn": "第6章　表は全部計算しない", "tip": "大小だけ比べる", "sub": "表（増減率）", "title": "公民館の講座で受講者数の減少率が最も大きい講座", "d": 1, "n": 5, "a": "ウ", "back": "③第2章 増減・増加率"}, {"no": 84, "ch": 6, "chn": "第6章　表は全部計算しない", "tip": "必要な数だけ拾う", "sub": "表（空欄の推測）", "title": "市民農園の区画数の表の空欄", "d": 2, "n": 5, "a": "ア", "back": "③第3章 空欄の推測"}, {"no": 85, "ch": 6, "chn": "第6章　表は全部計算しない", "tip": "記述は1つずつ概算で判定", "sub": "表（記述の正誤）", "title": "5つのマンションの1戸あたりの駐車場の台数の記述", "d": 2, "n": 5, "a": "オ", "back": "③第7章 記述の正誤"}, {"no": 86, "ch": 6, "chn": "第6章　表は全部計算しない", "tip": "基準との差で比べる", "sub": "表（割合・構成比）", "title": "市の体育館の種目別利用者数の構成比から実数が増えた種目の数", "d": 2, "n": 5, "a": "ア", "back": "③第1章 割合・構成比"}, {"no": 87, "ch": 7, "chn": "第7章　推論は決まる条件から", "tip": "決まる条件から先に使う", "sub": "推論（順序・順位）", "title": "市民マラソンで5人がゴールした順", "d": 1, "n": 5, "a": "イ", "back": "②第1章 順序・順位"}, {"no": 88, "ch": 7, "chn": "第7章　推論は決まる条件から", "tip": "決まる条件から先に使う", "sub": "推論（位置・席順）", "title": "美術館の休憩スペースの横一列5席の真ん中の人", "d": 1, "n": 5, "a": "ア", "back": "②第2章 位置・席順"}, {"no": 89, "ch": 7, "chn": "第7章　推論は決まる条件から", "tip": "決まる条件から先に使う", "sub": "推論（対応）", "title": "市民プールの4つの教室と4人の受講の対応", "d": 1, "n": 5, "a": "イ", "back": "②第3章 対応・組み合わせ"}, {"no": 90, "ch": 7, "chn": "第7章　推論は決まる条件から", "tip": "選択肢を条件に当てる", "sub": "推論（内訳）", "title": "市民農園で買った3種類の苗の株数", "d": 1, "n": 5, "a": "ウ", "back": "②第4章 内訳・個数"}, {"no": 91, "ch": 7, "chn": "第7章　推論は決まる条件から", "tip": "決まる条件から先に使う", "sub": "推論（勝敗）", "title": "テニスサークル4人の総当たり戦の2位", "d": 2, "n": 5, "a": "エ", "back": "②第5章 試合・勝敗"}, {"no": 92, "ch": 7, "chn": "第7章　推論は決まる条件から", "tip": "選択肢を条件に当てる", "sub": "推論（数値・平均）", "title": "釣り大会で3人が釣った魚の数", "d": 1, "n": 5, "a": "オ", "back": "②第6章 平均・数値の推論"}, {"no": 93, "ch": 7, "chn": "第7章　推論は決まる条件から", "tip": "選択肢を条件に当てる", "sub": "推論（発言の真偽・命題）", "title": "将棋教室の盤の片付けを忘れた人と本当のことを言った1人", "d": 2, "n": 5, "a": "エ", "back": "②第7章 発言の真偽・命題"}, {"no": 94, "ch": 7, "chn": "第7章　推論は決まる条件から", "tip": "反例を1つ探す", "sub": "推論（順序・順位）", "title": "ボウリング大会の5人のスコアの順", "d": 1, "n": 5, "a": "ウ", "back": "②第1章 順序・順位"}, {"no": 95, "ch": 7, "chn": "第7章　推論は決まる条件から", "tip": "選択肢を条件に当てる", "sub": "推論（位置・席順）", "title": "写真サークルの円卓6席でありうる座り方", "d": 2, "n": 5, "a": "オ", "back": "②第2章 位置・席順"}, {"no": 96, "ch": 7, "chn": "第7章　推論は決まる条件から", "tip": "反例を1つ探す", "sub": "推論（対応）", "title": "4人が5つの趣味から2つずつ選んだ組合せ", "d": 3, "n": 5, "a": "イ", "back": "②第3章 対応・組み合わせ"}, {"no": 97, "ch": 7, "chn": "第7章　推論は決まる条件から", "tip": "反例を1つ探す", "sub": "推論（発言の真偽・命題）", "title": "スポーツクラブの会員のマシン・プール・ヨガ・サウナの命題", "d": 2, "n": 5, "a": "ウ", "back": "②第7章 発言の真偽・命題"}, {"no": 98, "ch": 7, "chn": "第7章　推論は決まる条件から", "tip": "決まる条件から先に使う", "sub": "推論（内訳）", "title": "公民館の3つの部屋の利用人数が1通りに決まる情報", "d": 3, "n": 5, "a": "イ", "back": "②第4章 内訳・個数"}, {"no": 99, "ch": 7, "chn": "第7章　推論は決まる条件から", "tip": "選択肢を条件に当てる", "sub": "推論（勝敗）", "title": "卓球クラブ5人の総当たり戦の勝ち数の組合せ", "d": 2, "n": 5, "a": "エ", "back": "②第5章 試合・勝敗"}, {"no": 100, "ch": 7, "chn": "第7章　推論は決まる条件から", "tip": "反例を1つ探す", "sub": "推論（数値・平均）", "title": "健康づくり教室の5人の体力テストの平均と中央値", "d": 3, "n": 5, "a": "ア", "back": "②第6章 平均・数値の推論"}];
+  var KEY = "spi05-answers-v1", KEYT = "spi05-times-v1";
+  var LABELS = ["ア", "イ", "ウ", "エ", "オ"];
+  var answers = {}, times = {}, checkedChapters = {}, view = 0;
+  try { answers = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { answers = {}; }
+  try { times = JSON.parse(localStorage.getItem(KEYT) || "{}") || {}; } catch (e) { times = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(answers)); localStorage.setItem(KEYT, JSON.stringify(times)); } catch (e) {} }
+
+  // 章の一覧は DATA から作る（章番号→章名）
+  var CH = [], CHN = {};
+  DATA.forEach(function (p) { if (!(p.ch in CHN)) { CHN[p.ch] = p.chn; CH.push(p.ch); } });
+  CH.sort(function (a, b) { return a - b; });
+
+  var tabs = document.getElementById("tabs");
+  tabs.innerHTML = "<button data-view=\"0\" aria-pressed=\"true\">全章</button>" + CH.map(function (c) { return "<button data-view=\"" + c + "\" aria-pressed=\"false\">第" + c + "章</button>"; }).join("");
+
+  var root = document.getElementById("chapters");
+  var rows = {}, secs = {};
+  CH.forEach(function (c) {
+    var sec = document.createElement("section"); sec.className = "ch"; sec.dataset.ch = c; secs[c] = sec;
+    var h = document.createElement("h2");
+    h.innerHTML = "<span>" + CHN[c] + "</span><span><span class=\"chscore\" id=\"chscore" + c + "\"></span> <button class=\"chcheck\" data-ch=\"" + c + "\">この章を答え合わせ</button> <button class=\"chreset\" data-ch=\"" + c + "\">章をクリア</button></span>";
+    sec.appendChild(h);
+    var sm = document.createElement("div"); sm.className = "sum"; sm.id = "sum" + c; sec.appendChild(sm);
+    DATA.filter(function (p) { return p.ch === c; }).forEach(function (p) {
+      var row = document.createElement("div"); row.className = "row"; row.id = "q" + p.no;
+      var stars = "★".repeat(p.d) + "☆".repeat(3 - p.d);
+      var ch = LABELS.slice(0, p.n).map(function (l) {
+        return "<button data-no=\"" + p.no + "\" data-l=\"" + l + "\" aria-pressed=\"false\" aria-label=\"問" + p.no + " " + l + "\">" + l + "</button>";
+      }).join("");
+      row.innerHTML = "<div class=\"no\">問" + p.no + "</div><div class=\"ttl\">" + p.title + "<span class=\"d\">" + stars + "</span><span class=\"tp\">型：" + p.tip + "</span></div><div class=\"choices\">" + ch + "</div><button class=\"tm\" data-tm=\"" + p.no + "\" aria-pressed=\"false\" aria-label=\"問" + p.no + " 目安60秒以内で解けた\">60秒以内</button><div class=\"mark\"></div>";
+      sec.appendChild(row);
+      rows[p.no] = row;
+    });
+    root.appendChild(sec);
+  });
+
+  function applyView() {
+    CH.forEach(function (c) { secs[c].hidden = !(view === 0 || view === c); });
+    tabs.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", (+b.dataset.view === view) ? "true" : "false"); });
+  }
+
+  function render() {
+    var done = 0;
+    DATA.forEach(function (p) {
+      var row = rows[p.no], a = answers[p.no], t = !!times[p.no];
+      row.querySelectorAll(".choices button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.l === a ? "true" : "false"); });
+      row.querySelector(".tm").setAttribute("aria-pressed", t ? "true" : "false");
+      row.classList.toggle("answered", !!a);
+      if (a) done++;
+    });
+    document.getElementById("done").textContent = done;
+    document.getElementById("fill").style.width = (done / DATA.length * 100) + "%";
+    if (document.body.classList.contains("checked")) check(true, null, true);
+  }
+
+  function check(silent, onlyCh, keep) {
+    if (keep) { } else if (onlyCh) { checkedChapters[onlyCh] = true; } else { CH.forEach(function (c) { checkedChapters[c] = true; }); }
+    var ok = 0, chOk = {}, chN = {}, chT = {};
+    DATA.forEach(function (p) {
+      var row = rows[p.no], a = answers[p.no], m = row.querySelector(".mark");
+      row.classList.remove("ok", "ng", "none");
+      if (!checkedChapters[p.ch]) { return; }
+      chN[p.ch] = (chN[p.ch] || 0) + 1; chOk[p.ch] = chOk[p.ch] || 0; chT[p.ch] = chT[p.ch] || 0;
+      if (times[p.no]) chT[p.ch]++;
+      if (!a) { row.classList.add("none"); m.textContent = "未回答　型：" + p.tip + "　戻る章：" + p.back; }
+      else if (a === p.a) { row.classList.add("ok"); m.textContent = "○ 正解"; ok++; chOk[p.ch]++; }
+      else { row.classList.add("ng"); m.textContent = "× 正解は " + p.a + "（あなたの答え：" + a + "）　型：" + p.tip + "　戻る章：" + p.back; }
+    });
+    var checkedN = 0;
+    CH.forEach(function (c) {
+      var el = document.getElementById("chscore" + c);
+      if (checkedChapters[c]) { el.textContent = "正解 " + chOk[c] + "/" + chN[c] + "　60秒以内 " + chT[c] + "/" + chN[c]; checkedN += chN[c]; } else { el.textContent = ""; }
+      summary(c);
+    });
+    var s = document.getElementById("score"); s.textContent = "正解 " + ok + "/" + checkedN; s.classList.remove("hidden-score");
+    document.body.classList.add("checked");
+    document.getElementById("btnHide").hidden = false;
+    if (!silent) window.scrollTo({ top: 0 });
+  }
+
+  function summary(c) {
+    var el = document.getElementById("sum" + c);
+    if (!checkedChapters[c]) { el.innerHTML = ""; return; }
+    var T = [], TI = {}, back = {}, fastOk = 0, n = 0;
+    DATA.forEach(function (p) {
+      if (p.ch !== c) return;
+      if (!(p.tip in TI)) { TI[p.tip] = { n: 0, ok: 0, t: 0, tok: 0 }; T.push(p.tip); }
+      var r = TI[p.tip]; r.n++; n++;
+      var good = answers[p.no] === p.a;
+      if (good) r.ok++;
+      if (times[p.no]) r.t++;
+      if (good && times[p.no]) { r.tok++; fastOk++; }
+      if (!good) back[p.back] = (back[p.back] || 0) + 1;
+    });
+    var h = "<b>型ごとの結果</b>（正解／60秒以内に解けた／正解かつ60秒以内）<table><tr><th class=\"l\">型</th><th>問数</th><th>正解</th><th>60秒以内</th><th>正解かつ60秒以内</th></tr>"
+      + T.map(function (t) { var r = TI[t]; return "<tr><td class=\"l\">" + t + "</td><td>" + r.n + "</td><td>" + r.ok + "</td><td>" + r.t + "</td><td>" + r.tok + "</td></tr>"; }).join("")
+      + "</table>";
+    var weak = T.filter(function (t) { return TI[t].tok < TI[t].n; });
+    h += "<br><b>この章の「正解かつ60秒以内」</b>　" + fastOk + "/" + n;
+    if (weak.length) { h += "<br><b>練習し直す型</b>（正解かつ60秒以内になっていない型）：" + weak.join("、"); }
+    var keys = Object.keys(back).sort();
+    if (keys.length) {
+      h += "<br><b>復習に戻る章</b>（間違い・未回答の問の戻る先）<ul>" + keys.map(function (k) { return "<li>" + k + "（" + back[k] + "問）</li>"; }).join("") + "</ul>";
+    } else { h += "<br>全問正解です。"; }
+    el.innerHTML = h;
+  }
+
+  function hide() {
+    checkedChapters = {};
+    document.body.classList.remove("checked");
+    document.getElementById("score").classList.add("hidden-score");
+    document.getElementById("btnHide").hidden = true;
+    CH.forEach(function (c) { document.getElementById("chscore" + c).textContent = ""; document.getElementById("sum" + c).innerHTML = ""; });
+  }
+
+  tabs.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    view = +b.dataset.view; applyView();
+  });
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.no) {
+      var no = b.dataset.no;
+      answers[no] = (answers[no] === b.dataset.l) ? undefined : b.dataset.l;
+      if (!answers[no]) delete answers[no];
+      save(); render();
+    } else if (b.dataset.tm) {
+      var k = b.dataset.tm;
+      if (times[k]) delete times[k]; else times[k] = 1;
+      save(); render();
+    } else if (b.classList.contains("chcheck")) {
+      check(true, +b.dataset.ch);
+      b.closest("section").scrollIntoView({ block: "start" });
+    } else if (b.classList.contains("chreset")) {
+      var c = +b.dataset.ch;
+      if (!confirm("第" + c + "章の答えと60秒の記録をすべて消します。よろしいですか？")) return;
+      DATA.forEach(function (p) { if (p.ch === c) { delete answers[p.no]; delete times[p.no]; } });
+      save(); render();
+    }
+  });
+  document.getElementById("btnCheck").addEventListener("click", function () { check(false); });
+  document.getElementById("btnHide").addEventListener("click", hide);
+  document.getElementById("btnFilter").addEventListener("click", function () {
+    var on = document.body.classList.toggle("only-unanswered");
+    this.setAttribute("aria-pressed", on ? "true" : "false");
+    this.textContent = on ? "すべて表示" : "未回答だけ表示";
+  });
+  document.getElementById("btnReset").addEventListener("click", function () {
+    if (!confirm("100問すべての答えと60秒の記録を消します。よろしいですか？")) return;
+    answers = {}; times = {}; save(); hide(); render();
+  });
+  document.getElementById("total").textContent = DATA.length;
+  applyView();
+  render();
+})();
+</script>
+
+</body>
+</html>
