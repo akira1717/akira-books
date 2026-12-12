@@ -22,179 +22,603 @@
     --ng: #c0392b;
     --ok-bg: #e4f3ea;
     --ng-bg: #fae3e0;
+    --learn-bg: #fffaf0;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --paper: #14181f; --surface: #1d2330; --line: #323a4a; --ink: #e6e9ef; --muted: #98a1b3;
       --accent: #6f9bd6; --accent-ink: #0f1520; --pick: #ffc400; --pick-ink: #1f2430;
-      --ok: #6fcf97; --ng: #ef8a7c; --ok-bg: #1d3a2a; --ng-bg: #472521;
+      --ok: #6fcf97; --ng: #ef8a7c; --ok-bg: #1d3a2a; --ng-bg: #472521; --learn-bg: #1f2533;
     }
   }
   :root[data-theme="dark"] {
     --paper: #14181f; --surface: #1d2330; --line: #323a4a; --ink: #e6e9ef; --muted: #98a1b3;
     --accent: #6f9bd6; --accent-ink: #0f1520; --pick: #ffc400; --pick-ink: #1f2430;
-    --ok: #6fcf97; --ng: #ef8a7c; --ok-bg: #1d3a2a; --ng-bg: #472521;
+    --ok: #6fcf97; --ng: #ef8a7c; --ok-bg: #1d3a2a; --ng-bg: #472521; --learn-bg: #1f2533;
   }
-  body { background: var(--paper); color: var(--ink); font-family: "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", sans-serif; font-size: 15px; line-height: 1.5; }
-  .wrap { max-width: 760px; margin: 0 auto; padding-inline: 16px; padding-block: 0 48px; }
-  header.bar { position: sticky; top: env(safe-area-inset-top, 0px); background: var(--paper); border-bottom: 1px solid var(--line); z-index: 5; padding-block: 10px 8px; }
+  body { background: var(--paper); color: var(--ink); font-family: "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", sans-serif; font-size: 16px; line-height: 1.55; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 760px; margin: 0 auto; padding-inline: 14px; padding-block: 0 48px; }
+  header.bar { background: var(--paper); border-bottom: 1px solid var(--line); z-index: 5; padding-block: 10px 8px; }
+  @media (min-width: 600px) { body.sticky header.bar { position: sticky; top: env(safe-area-inset-top, 0px); } }
   header h1 { font-size: 1.05rem; margin: 0 0 2px; font-weight: 700; text-wrap: balance; }
-  header .sub { font-size: 0.8rem; color: var(--muted); margin: 0 0 8px; }
-  .prog { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+  header .sub { font-size: 0.82rem; color: var(--muted); margin: 0 0 6px; }
+  header .sub summary { cursor: pointer; list-style: none; color: var(--ink); font-size: 0.86rem; }
+  header .sub summary::-webkit-details-marker { display: none; }
+  header .sub summary .more { color: var(--accent); font-size: 0.8rem; margin-left: 4px; white-space: nowrap; text-decoration: underline; }
+  header .sub[open] summary .more { display: none; }
+  header .sub p { margin: 4px 0 0; }
+  .prog { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
   .prog .track { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
   .prog .fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 6px 12px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 8px 12px; min-height: 40px; touch-action: manipulation; }
+  button:disabled { opacity: .45; cursor: default; }
   button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
   button.danger { color: var(--ng); }
-  .score { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .score { font-weight: 700; font-variant-numeric: tabular-nums; margin: 6px 0 0; font-size: 0.95rem; }
+  .score .pend { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
   .score.hidden-score { display: none; }
+  .banner { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: var(--ng-bg); color: var(--ink); font-size: 0.88rem; }
+  .banner.done { background: var(--ok-bg); }
   section.ch { margin-top: 22px; }
-  section.ch h2 { font-size: 0.95rem; margin: 0 0 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
-  section.ch h2 .chscore { font-size: 0.8rem; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
-  .row { display: grid; grid-template-columns: 3.2em 1fr auto; gap: 6px 10px; align-items: center; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  section.ch h2 { font-size: 0.98rem; margin: 0 0 6px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 8px; border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
+  section.ch h2 .chscore { font-size: 0.85rem; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+  section.ch h2 button { font-size: 0.85rem; padding: 6px 10px; min-height: 36px; }
+  .row { display: grid; grid-template-columns: 3.4em 1fr auto; gap: 6px 10px; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+  .row.tmrow { grid-template-columns: 3.4em 1fr auto auto; }
   .row .no { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .row .ttl { font-size: 0.88rem; color: var(--ink); }
-  .row .ttl .d { color: var(--muted); font-size: 0.75rem; margin-left: 4px; letter-spacing: 0.05em; }
-  .row .choices { display: flex; gap: 4px; }
-  .row .choices button { width: 2.2em; padding: 4px 0; text-align: center; }
+  .row .ttl { font-size: 0.92rem; color: var(--ink); }
+  .row .ttl .d { color: var(--muted); font-size: 0.78rem; margin-left: 4px; letter-spacing: 0.05em; }
+  .row .ttl .tp { display: block; color: var(--muted); font-size: 0.8rem; }
+  .row .choices { display: flex; flex-wrap: wrap; gap: 6px; }
+  .row .choices button { min-width: 2.75em; min-height: 44px; padding: 4px 0; text-align: center; font-size: 1.02rem; }
   .row .choices button[aria-pressed="true"] { background: var(--pick); color: var(--pick-ink); border-color: var(--pick); font-weight: 700; }
-  .row .mark { grid-column: 1 / -1; font-size: 0.85rem; padding: 2px 6px; border-radius: 4px; display: none; }
-  body.checked .row.ok .mark { display: block; background: var(--ok-bg); color: var(--ok); }
-  body.checked .row.ng .mark { display: block; background: var(--ng-bg); color: var(--ng); }
-  body.checked .row.none .mark { display: block; color: var(--muted); }
-  body.only-unanswered .row.answered { display: none; }
-  .note { font-size: 0.8rem; color: var(--muted); margin-top: 18px; }
+  /* 判定済みの問：正解の選択肢に緑の枠（選んだ答えの黄色とは別の印） */
+  .row.ok .choices button.right, .row.ng .choices button.right { box-shadow: 0 0 0 3px var(--ok); border-color: var(--ok); font-weight: 700; }
+  .row .tm { font-size: 0.85rem; padding: 6px 10px; white-space: nowrap; }
+  .row .tm[aria-pressed="true"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); font-weight: 700; }
+  .row .mark { grid-column: 1 / -1; font-size: 0.9rem; padding: 4px 8px; border-radius: 6px; display: none; }
+  .row.ok .mark { display: block; background: var(--ok-bg); color: var(--ok); }
+  .row.ng .mark { display: block; background: var(--ng-bg); color: var(--ng); font-weight: 700; }
+  .row.none .mark { display: block; color: var(--muted); }
+  .row .learn { grid-column: 1 / -1; display: none; background: var(--learn-bg); border: 1px solid var(--line); border-left: 4px solid var(--ng); border-radius: 6px; padding: 8px 12px; font-size: 0.95rem; }
+  .row.ng .learn { display: block; }
+  .row.jumped { background: var(--learn-bg); box-shadow: inset 0 0 0 3px var(--accent); border-radius: 6px; transition: background 0.6s, box-shadow 0.6s; }
+  .learn .ref .kd { display: block; margin-top: 2px; color: var(--ink); }
+  .learn .lh { margin: 6px 0 2px; font-weight: 700; font-size: 0.88rem; color: var(--muted); }
+  .learn .lh:first-child { margin-top: 0; }
+  .learn .lh b { color: var(--ink); font-size: 1rem; }
+  .learn .lt { margin: 0; }
+  .learn .kh { display: inline-block; font-size: 0.76rem; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-right: 6px; vertical-align: 1px; }
+  .learn sup { font-size: 0.72em; line-height: 0; }
+  .learn .ref { margin: 8px 0 0; font-size: 0.88rem; color: var(--muted); }
+  .sum { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 8px 0; font-size: 0.9rem; }
+  .sum:empty { display: none; }
+  .sum ul { margin: 4px 0 0; padding-left: 1.2em; }
+  .sum table { border-collapse: collapse; margin-top: 4px; font-size: 0.84rem; width: 100%; }
+  .sum th, .sum td { border: 1px solid var(--line); padding: 2px 6px; text-align: center; font-variant-numeric: tabular-nums; }
+  .sum td.l, .sum th.l { text-align: left; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  .rounds { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
+  .rounds > summary { cursor: pointer; font-size: 0.92rem; padding: 4px 0; }
+  .rounds > summary .rt { font-weight: 700; }
+  .rounds > summary .rs { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  .rounds .hint { font-size: 0.82rem; color: var(--muted); margin: 4px 0 8px; }
+  .rounds table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .rounds th, .rounds td { border-bottom: 1px solid var(--line); padding: 5px 4px; text-align: left; vertical-align: middle; }
+  .rounds th { font-size: 0.8rem; color: var(--muted); font-weight: 400; }
+  .rounds td.n { white-space: nowrap; }
+  .rounds .sm { font-size: 0.8rem; color: var(--muted); }
+  .rounds .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 3px; max-width: 220px; }
+  .rounds .bar i { display: block; height: 100%; background: var(--accent); }
+  .rounds .up { color: var(--ok); font-size: 0.82rem; }
+  .rounds .down { color: var(--ng); font-size: 0.82rem; }
+  .rounds .now td { color: var(--muted); }
+  .rounds .scroll { overflow-x: auto; }
+  .rounds table.mx td, .rounds table.mx th { text-align: center; white-space: nowrap; }
+  .rounds table.mx td.l, .rounds table.mx th.l { text-align: left; }
+  .rounds details { margin-top: 6px; font-size: 0.86rem; }
+  .rounds details table { font-size: 0.82rem; }
+  .rounds details td, .rounds details th { text-align: center; white-space: nowrap; }
+  .rounds details td.l, .rounds details th.l { text-align: left; white-space: normal; }
+  .rounds .ra { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; align-items: center; }
+  .rounds .msg { font-size: 0.85rem; color: var(--ok); }
+  .note { font-size: 0.82rem; color: var(--muted); margin-top: 18px; }
+  .toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: min(92vw, 560px); background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; z-index: 20; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
   @media (max-width: 480px) {
-    .row { grid-template-columns: 3em 1fr; }
+    .row, .row.tmrow { grid-template-columns: 3.1em 1fr; }
     .row .choices { grid-column: 1 / -1; }
+    .row .tm { grid-column: 1 / -1; justify-self: start; }
+    .row .choices button { flex: 1 1 0; max-width: 4.2em; }
+    .actions { gap: 6px; }
+    .actions button { padding: 6px 10px; font-size: 0.9rem; }
+    .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+    .tabs button { flex: 0 0 auto; padding: 6px 10px; font-size: 0.88rem; }
   }
   @media (prefers-reduced-motion: reduce) { .prog .fill { transition: none; } }
 </style>
 </head>
 <body>
 
-
 <div class="wrap">
   <header class="bar">
     <h1>基本情報技術者 科目B 擬似言語ドリル②「関数と再帰」 解答用紙</h1>
-    <p class="sub">本を読みながら答えをここに仮置きし、章ごと・全体でまとめて答え合わせできます。未回答の問題の正解は表示しません。記録はこの端末のブラウザにだけ保存されます。</p>
-    <div class="prog"><span id="done">0</span>/<span id="total">100</span><div class="track"><div class="fill" id="fill"></div></div><span class="score hidden-score" id="score"></span></div>
+    <details class="sub"><summary>本を読みながら答えをここに仮置きし、章ごと・全体でまとめて答え合わせできます。<span class="more">使い方</span></summary><p>未回答の問題の正解は表示しません。記録はこの端末のブラウザにだけ保存されます。答え合わせで間違えた問には、選んだ答えがなぜ違うかと正解の要点が出ます。答え合わせのあとに答えた問・答えを変えた問は、次の答え合わせまで○×を出しません。</p></details>
+    <div class="prog"><span id="done">0</span>/<span id="total">0</span><div class="track"><div class="fill" id="fill"></div></div></div>
+    <p class="score hidden-score" id="score" role="status"></p>
     <div class="actions">
       <button class="primary" id="btnCheck">全部を答え合わせ</button>
       <button id="btnHide" hidden>結果を隠す</button>
       <button id="btnFilter" aria-pressed="false">未回答だけ表示</button>
+      <button id="btnRetry" aria-pressed="false" disabled>間違えた問題だけ</button>
       <button class="danger" id="btnReset">すべてクリア</button>
     </div>
+    <div class="tabs" id="tabs" role="group" aria-label="章を選ぶ" hidden></div>
+    <div class="banner" id="retryBanner" role="status" hidden></div>
   </header>
+  <details class="rounds" id="rounds">
+    <summary><span class="rt">周回の記録</span>　<span class="rs" id="roundsSum"></span></summary>
+    <p class="hint">1周解き終えたら「次の周を始める」を押すと、今の正解数・答えた数と日付を記録してから答えを空にします。周ごとの正解数が並ぶので、伸びが見えます。</p>
+    <div id="roundsBody"></div>
+    <div class="ra"><button id="btnNext">次の周を始める</button><span class="msg" id="roundsMsg" role="status"></span></div>
+  </details>
   <div id="chapters"></div>
-  <p class="note">選択肢のボタンをもう一度押すと選択を取り消せます。章の見出し横の「章をクリア」でその章だけやり直せます。著者 akira books（<a href="https://x.com/akira__books">X @akira__books</a>）</p>
+  <p class="note">選択肢のボタンをもう一度押すと選択を取り消せます。章の見出し横の「章をクリア」でその章だけやり直せます。「間違えた問題だけ」で、前回の答え合わせで間違えた問だけを空にして解き直せます。「次の周を始める」で、周ごとの正解数と日付が記録に残ります。著者 akira books（<a href="https://x.com/akira__books">X @akira__books</a>）</p>
 </div>
+<div class="toast" id="toast" role="status" hidden></div>
 
 <script>
 (function () {
-  var DATA = [{"no": 1, "ch": 1, "title": "大きい方を返す関数の戻り値", "d": 1, "n": 4, "a": "エ"}, {"no": 2, "ch": 1, "title": "同じ関数を続けて 2 回呼ぶ", "d": 1, "n": 4, "a": "エ"}, {"no": 3, "ch": 1, "title": "絶対値を返す関数の条件", "d": 1, "n": 5, "a": "エ"}, {"no": 4, "ch": 1, "title": "引数の順序を入れ替えた呼び出し", "d": 1, "n": 4, "a": "イ"}, {"no": 5, "ch": 1, "title": "手続が大域変数を更新する", "d": 1, "n": 4, "a": "エ"}, {"no": 6, "ch": 1, "title": "複数の return をもつ符号判定", "d": 1, "n": 5, "a": "ア"}, {"no": 7, "ch": 1, "title": "範囲内かどうかを判定する論理式", "d": 1, "n": 5, "a": "オ"}, {"no": 8, "ch": 1, "title": "各要素に関数を適用して配列を作る", "d": 1, "n": 4, "a": "ウ"}, {"no": 9, "ch": 1, "title": "戻り値を受け取らない呼び出し", "d": 2, "n": 4, "a": "イ"}, {"no": 10, "ch": 1, "title": "関数内で引数を書き換えたときの呼び出し元", "d": 2, "n": 4, "a": "ウ"}, {"no": 11, "ch": 1, "title": "戻り値を if の条件式に直接使う", "d": 2, "n": 4, "a": "イ"}, {"no": 12, "ch": 1, "title": "3 つの値の中央値を返す関数", "d": 2, "n": 5, "a": "オ"}, {"no": 13, "ch": 1, "title": "要素番号の範囲を確認して要素を返す", "d": 3, "n": 5, "a": "ウ"}, {"no": 14, "ch": 1, "title": "繰返しの中から呼ばれる関数の呼び出し回数", "d": 3, "n": 4, "a": "ウ"}, {"no": 15, "ch": 2, "title": "min2 と max2 で clamp を組み立てる", "d": 2, "n": 5, "a": "エ"}, {"no": 16, "ch": 2, "title": "合成した呼び出し f(g(x)) と g(f(x)) の違い", "d": 2, "n": 4, "a": "ア"}, {"no": 17, "ch": 2, "title": "合計を返す関数を使って平均より大きい要素を数える", "d": 2, "n": 5, "a": "ア"}, {"no": 18, "ch": 2, "title": "補助関数を組み合わせた三角形の判定", "d": 2, "n": 5, "a": "オ"}, {"no": 19, "ch": 2, "title": "互いを呼び合う再帰", "d": 2, "n": 4, "a": "ア"}, {"no": 20, "ch": 2, "title": "max2 を組み合わせた max3 の途中の戻り値", "d": 3, "n": 4, "a": "ウ"}, {"no": 21, "ch": 2, "title": "2 つの判定関数を組み合わせたときの呼び出し回数", "d": 3, "n": 4, "a": "ウ"}, {"no": 22, "ch": 2, "title": "補助関数で次の引数を決める再帰", "d": 3, "n": 4, "a": "ウ"}, {"no": 23, "ch": 2, "title": "倍数の個数を再帰で数える", "d": 3, "n": 5, "a": "オ"}, {"no": 24, "ch": 2, "title": "再帰関数の戻り値を別の再帰関数に渡す", "d": 3, "n": 4, "a": "ア"}, {"no": 25, "ch": 3, "title": "階乗を再帰で求める", "d": 1, "n": 4, "a": "ウ"}, {"no": 26, "ch": 3, "title": "階乗の基底条件", "d": 1, "n": 5, "a": "ア"}, {"no": 27, "ch": 3, "title": "1 から n までの和の再帰式", "d": 1, "n": 5, "a": "オ"}, {"no": 28, "ch": 3, "title": "累乗を再帰で求める", "d": 1, "n": 4, "a": "ウ"}, {"no": 29, "ch": 3, "title": "カウントダウンの出力", "d": 1, "n": 4, "a": "エ"}, {"no": 30, "ch": 3, "title": "足し算を再帰で書く", "d": 1, "n": 5, "a": "オ"}, {"no": 31, "ch": 3, "title": "再帰の呼び出し回数を数える", "d": 1, "n": 4, "a": "ウ"}, {"no": 32, "ch": 3, "title": "文字列を再帰で組み立てる", "d": 1, "n": 5, "a": "イ"}, {"no": 33, "ch": 3, "title": "偶数判定の基底条件", "d": 2, "n": 5, "a": "オ"}, {"no": 34, "ch": 3, "title": "減算による最大公約数", "d": 2, "n": 4, "a": "イ"}, {"no": 35, "ch": 3, "title": "最大公約数の再帰式", "d": 2, "n": 5, "a": "オ"}, {"no": 36, "ch": 3, "title": "n を足す再帰と足さない再帰", "d": 2, "n": 4, "a": "ウ"}, {"no": 37, "ch": 3, "title": "基底条件の違いによる sumTo(0) の差", "d": 2, "n": 4, "a": "イ"}, {"no": 38, "ch": 3, "title": "再帰の深さを記録する", "d": 2, "n": 4, "a": "イ"}, {"no": 39, "ch": 3, "title": "掛け算を足し算の再帰で書く", "d": 2, "n": 5, "a": "オ"}, {"no": 40, "ch": 3, "title": "2 つ前の値を使う再帰", "d": 3, "n": 4, "a": "ウ"}, {"no": 41, "ch": 4, "title": "i 番目以降の合計を再帰で求める", "d": 1, "n": 4, "a": "イ"}, {"no": 42, "ch": 4, "title": "i 番目までの合計の再帰式", "d": 1, "n": 5, "a": "イ"}, {"no": 43, "ch": 4, "title": "再帰で最大値を求める比較条件", "d": 1, "n": 5, "a": "オ"}, {"no": 44, "ch": 4, "title": "再帰による線形探索", "d": 1, "n": 4, "a": "エ"}, {"no": 45, "ch": 4, "title": "出現回数を再帰で数える", "d": 1, "n": 5, "a": "ウ"}, {"no": 46, "ch": 4, "title": "再帰で配列を逆順に出力する", "d": 1, "n": 4, "a": "イ"}, {"no": 47, "ch": 4, "title": "末尾から探索する再帰の基底条件", "d": 2, "n": 5, "a": "オ"}, {"no": 48, "ch": 4, "title": "両端から内側へ進む範囲の合計", "d": 2, "n": 4, "a": "イ"}, {"no": 49, "ch": 4, "title": "昇順に並んでいるかを再帰で判定する", "d": 2, "n": 5, "a": "エ"}, {"no": 50, "ch": 4, "title": "再帰で範囲を反転した結果", "d": 2, "n": 4, "a": "ア"}, {"no": 51, "ch": 4, "title": "2 つの配列が最初に異なる位置", "d": 2, "n": 5, "a": "ウ"}, {"no": 52, "ch": 4, "title": "走査の向きと出力位置の組合せ", "d": 3, "n": 4, "a": "エ"}, {"no": 53, "ch": 4, "title": "最小値の要素番号を再帰で求める", "d": 3, "n": 5, "a": "オ"}, {"no": 54, "ch": 4, "title": "隣り合う要素の差の最大値を再帰で求める", "d": 3, "n": 5, "a": "ア"}, {"no": 55, "ch": 5, "title": "出力の位置で変わる出力順", "d": 1, "n": 4, "a": "ア"}, {"no": 56, "ch": 5, "title": "2 ずつ減らす再帰の呼び出し回数", "d": 1, "n": 4, "a": "イ"}, {"no": 57, "ch": 5, "title": "二分再帰で基底条件に達する回数", "d": 1, "n": 4, "a": "イ"}, {"no": 58, "ch": 5, "title": "二分再帰で大域カウンタを増やす", "d": 1, "n": 4, "a": "イ"}, {"no": 59, "ch": 5, "title": "自分・左・右の順に出力する二分再帰", "d": 1, "n": 4, "a": "ウ"}, {"no": 60, "ch": 5, "title": "帰りがけに増やすカウンタ", "d": 1, "n": 4, "a": "エ"}, {"no": 61, "ch": 5, "title": "呼び出し回数を戻り値で数える", "d": 1, "n": 5, "a": "オ"}, {"no": 62, "ch": 5, "title": "行きと帰りで 2 回出力する再帰", "d": 2, "n": 4, "a": "エ"}, {"no": 63, "ch": 5, "title": "帰りがけに大域配列へ書き込む", "d": 2, "n": 4, "a": "ア"}, {"no": 64, "ch": 5, "title": "基底条件でだけ別の値を出力する再帰", "d": 2, "n": 4, "a": "ア"}, {"no": 65, "ch": 5, "title": "左・自分・右の順に出力する二分再帰", "d": 2, "n": 4, "a": "エ"}, {"no": 66, "ch": 5, "title": "呼び出し回数と戻り値を同時に追う", "d": 2, "n": 4, "a": "イ"}, {"no": 67, "ch": 5, "title": "呼び出しの深さと総回数の違い", "d": 2, "n": 4, "a": "エ"}, {"no": 68, "ch": 5, "title": "基底条件でだけ出力する二分再帰", "d": 2, "n": 4, "a": "ア"}, {"no": 69, "ch": 5, "title": "配列の要素数で決まる呼び出し回数", "d": 3, "n": 4, "a": "イ"}, {"no": 70, "ch": 5, "title": "行きと帰りで大域配列を埋める順序", "d": 3, "n": 4, "a": "ア"}, {"no": 71, "ch": 6, "title": "フィボナッチ数列の値を求める", "d": 1, "n": 4, "a": "イ"}, {"no": 72, "ch": 6, "title": "フィボナッチ数列の再帰式", "d": 1, "n": 5, "a": "ア"}, {"no": 73, "ch": 6, "title": "範囲を二分して合計を求める", "d": 1, "n": 4, "a": "エ"}, {"no": 74, "ch": 6, "title": "ハノイの塔の手数を求める再帰式", "d": 1, "n": 5, "a": "エ"}, {"no": 75, "ch": 6, "title": "組合せの数の基底条件", "d": 1, "n": 5, "a": "オ"}, {"no": 76, "ch": 6, "title": "フィボナッチ数列の呼び出し回数", "d": 2, "n": 4, "a": "ウ"}, {"no": 77, "ch": 6, "title": "二分探索で進む向きの空欄", "d": 2, "n": 5, "a": "イ"}, {"no": 78, "ch": 6, "title": "範囲を二分して最大値を求める", "d": 2, "n": 5, "a": "オ"}, {"no": 79, "ch": 6, "title": "ハノイの塔の手順の出力", "d": 2, "n": 4, "a": "ア"}, {"no": 80, "ch": 6, "title": "2 の累乗を二分再帰で求めるときの呼び出し回数", "d": 2, "n": 4, "a": "エ"}, {"no": 81, "ch": 6, "title": "組合せの数を二分再帰で求める", "d": 2, "n": 4, "a": "イ"}, {"no": 82, "ch": 6, "title": "2 分木の節点数を再帰で数える", "d": 2, "n": 5, "a": "オ"}, {"no": 83, "ch": 6, "title": "再帰による二分探索の戻り値", "d": 3, "n": 4, "a": "ウ"}, {"no": 84, "ch": 6, "title": "隣接するまで絞り込む二分探索の終了条件", "d": 3, "n": 5, "a": "ア"}, {"no": 85, "ch": 6, "title": "2 分木の高さを再帰で求める", "d": 3, "n": 4, "a": "ウ"}, {"no": 86, "ch": 6, "title": "部分和ができるかを採る・採らないの再帰で調べる", "d": 3, "n": 5, "a": "オ"}, {"no": 87, "ch": 7, "title": "基底条件に届かない引数", "d": 1, "n": 4, "a": "ア"}, {"no": 88, "ch": 7, "title": "負の引数でも止まる基底条件", "d": 1, "n": 5, "a": "オ"}, {"no": 89, "ch": 7, "title": "要素数 0 で 0 を返す基底条件", "d": 1, "n": 5, "a": "エ"}, {"no": 90, "ch": 7, "title": "要素数 1 の配列に対する最大値", "d": 1, "n": 4, "a": "イ"}, {"no": 91, "ch": 7, "title": "基底条件の戻り値が全体に及ぶ", "d": 1, "n": 4, "a": "ア"}, {"no": 92, "ch": 7, "title": "空の配列に備えた探索", "d": 1, "n": 5, "a": "オ"}, {"no": 93, "ch": 7, "title": "引数が減らない再帰の修正", "d": 2, "n": 5, "a": "ウ"}, {"no": 94, "ch": 7, "title": "同じ値が並ぶ配列で最初の位置を返す", "d": 2, "n": 5, "a": "ア"}, {"no": 95, "ch": 7, "title": "二つあるべき基底条件の片方が抜けたとき", "d": 2, "n": 4, "a": "エ"}, {"no": 96, "ch": 7, "title": "大域変数を初期化せずに 2 回目を呼ぶ", "d": 2, "n": 4, "a": "エ"}, {"no": 97, "ch": 7, "title": "範囲が空になったときの基底条件", "d": 2, "n": 5, "a": "オ"}, {"no": 98, "ch": 7, "title": "終了条件のない二分探索", "d": 3, "n": 4, "a": "エ"}, {"no": 99, "ch": 7, "title": "再帰を while 文に書き換える", "d": 3, "n": 5, "a": "ア"}, {"no": 100, "ch": 7, "title": "同じ引数で何回呼ばれるか", "d": 3, "n": 4, "a": "ウ"}];
-  var CHAPTERS = ["関数の呼び出しと戻り値", "関数の組み合わせ", "再帰の基本", "再帰と配列", "再帰の呼び出し順序と回数", "二分再帰と分割", "終了条件と境界"];
-  var KEY = "drill02-answers-v1";
-  var LABELS = ["ア", "イ", "ウ", "エ", "オ"];
-  var answers = {};
-  var checkedChapters = {};
-  try { answers = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { answers = {}; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) {} }
+  var CFG = {"vol": "drill02", "key": "drill02-answers-v1", "keyT": null, "key2": "drill02-study-v2", "unit": "章", "secHead": "第{c}章　{name}", "rowLabel": "問{no}", "ariaLabel": "問{no}", "markExtra": "", "summary": null, "groupOrder": null, "tabs": false, "timer": false, "sticky": true, "jump": false, "chapters": [{"c": 1, "name": "関数の呼び出しと戻り値"}, {"c": 2, "name": "関数の組み合わせ"}, {"c": 3, "name": "再帰の基本"}, {"c": 4, "name": "再帰と配列"}, {"c": 5, "name": "再帰の呼び出し順序と回数"}, {"c": 6, "name": "二分再帰と分割"}, {"c": 7, "name": "終了条件と境界"}]};
+  var DATA = [{"no": 1, "ch": 1, "title": "大きい方を返す関数の戻り値", "d": 1, "n": 4, "a": "エ", "x": {"ア": "各呼び出しで選ばれなかった方の値 4 と 6 を足した誤り", "イ": "1 回目の呼び出しの引数 4 と 9 をそのまま足した誤り", "ウ": "2 回目の呼び出しで x＝9 と 6 のうち小さい 6 を選んだ誤り"}, "k": "1 回目の呼び出し max2(4, 9) では，a＝4，b＝9 なので 4 ＞ 9 は偽となり，return b で 9 が返る。よって x は 9 になる。", "r": "問1", "pg": 73}, {"no": 2, "ch": 1, "title": "同じ関数を続けて 2 回呼ぶ", "d": 1, "n": 4, "a": "エ", "x": {"ア": "step を 1 回しか適用しなかった誤り", "イ": "2 倍を 2 回行ってから 1 を 1 回だけ足した（3 × 4 ＋ 1）誤り", "ウ": "2 回目の呼び出しで ＋ 1 を落として 7 × 2 とした誤り"}, "k": "v の初期値は 3 である。1 回目の step(v) は step(3) であり，3 × 2 ＋ 1 ＝ 7 が返って v は 7 になる。", "r": "問2", "pg": 73}, {"no": 3, "ch": 1, "title": "絶対値を返す関数の条件", "d": 1, "n": 5, "a": "エ", "x": {"ア": "0 以外はすべて反転してしまい，正の数が負になる誤り", "イ": "0 のときだけ反転する条件で，負の数がそのまま返ってしまう誤り", "ウ": "0 以上のときに反転してしまい，負の数はそのまま返る誤り", "オ": "不等号の向きが逆で，正の数のときに符号を反転してしまう誤り"}, "k": "符号を反転して返さなければならないのは x が負のときだけなので，if の条件は x ＜ 0 である。", "r": "問3", "pg": 73}, {"no": 4, "ch": 1, "title": "引数の順序を入れ替えた呼び出し", "d": 1, "n": 4, "a": "イ", "x": {"ア": "2 回とも 4 － 9 と計算して －5 ＋ (－5) とした誤り", "ウ": "順序を入れ替えた 2 回目の呼び出しを 0 と考え，1 回目の 5 だけを答えた誤り", "エ": "順序を入れ替えても同じ値 5 が返ると考え 5 ＋ 5 とした誤り"}, "k": "sub(x, y) は sub(9, 4) であり，関数の中では a＝9，b＝4 となるので 9 － 4 ＝ 5 が返る。", "r": "問4", "pg": 74}, {"no": 5, "ch": 1, "title": "手続が大域変数を更新する", "d": 1, "n": 4, "a": "エ", "x": {"ア": "最後の呼び出しの加算分 4 × 2 だけを答えた誤り", "イ": "初期値 10 を 0 と取り違えて 6 ＋ 2 ＋ 8 とした誤り", "ウ": "p × 2 の 2 倍を落として 10 ＋ 3 ＋ 1 ＋ 4 とした誤り"}, "k": "addScore は戻り値をもたないが，大域変数 score を書き換えるという効果をもつ。score の初期値は 10 である。", "r": "問5", "pg": 74}, {"no": 6, "ch": 1, "title": "複数の return をもつ符号判定", "d": 1, "n": 5, "a": "ア", "x": {"イ": "最初の if と同じ条件で決して成立せず，負の数のときに 0 が返ってしまう誤り", "ウ": "0 以上という条件で，0 のときに －1 が返り，負の数のときは 0 が返る誤り", "エ": "0 のときに －1 を返し，負の数のときに 0 を返してしまう誤り", "オ": "等号を含めたため，0 のときも －1 が返ってしまう境界の誤り"}, "k": "－1 を返すべきなのは x が負のときなので，条件は x ＜ 0 である。x＝7 なら最初の if で 1 が返り，関数はそこで終了する。", "r": "問6", "pg": 74}, {"no": 7, "ch": 1, "title": "範囲内かどうかを判定する論理式", "d": 1, "n": 5, "a": "オ", "x": {"ア": "and を or にしたため，どんな値でも true になる誤り", "イ": "等号を落としたため，lo や hi と等しい値で false になる境界の誤り", "ウ": "不等号の向きが両方逆で，lo ＜ hi のときは決して true にならない誤り", "エ": "上限の判定が下限と同じ向きになり，hi より大きい値でも true になる誤り"}, "k": "「lo 以上 hi 以下」は，「x ≧ lo」と「x ≦ hi」の両方が同時に成り立つことなので，2 つの条件を and で結ぶ。", "r": "問7", "pg": 75}, {"no": 8, "ch": 1, "title": "各要素に関数を適用して配列を作る", "d": 1, "n": 4, "a": "ウ", "x": {"ア": "関数の戻り値で要素を書き換えていることを見落とし，元の配列のままとした誤り", "イ": "f の計算順序を「1 を引いてから 2 倍」と取り違えた誤り", "エ": "f の － 1 を落として 2 倍だけにした誤り"}, "k": "ループは i＝1 から順に，arr[i] を f(arr[i]) の戻り値で置き換える。", "r": "問8", "pg": 75}, {"no": 9, "ch": 1, "title": "戻り値を受け取らない呼び出し", "d": 2, "n": 4, "a": "イ", "x": {"ア": "戻り値を捨てた呼び出しでは total も変わらないと考え，v＝10，total＝5 とした誤り", "ウ": "3 回目の呼び出しの戻り値 60 を答えた誤り", "エ": "3 回目の呼び出しの戻り値 60 が v に入ると考え，60 ＋ 30 とした誤り"}, "k": "戻り値を変数に受け取らなくても，関数の中の処理は実行される点が要点である。", "r": "問9", "pg": 75}, {"no": 10, "ch": 1, "title": "関数内で引数を書き換えたときの呼び出し元", "d": 2, "n": 4, "a": "ウ", "x": {"ア": "1 回目の b ← double(a) の結果 6 で止めてしまい，2 行目の更新を見落とした誤り", "イ": "2 回目の double(b) の戻り値 12 を答え，＋ a を落とした誤り", "エ": "値渡しであることを見落とし，1 回目の呼び出しで a が 6 に書き換わったと考え 12 ＋ 6 とした誤り"}, "k": "a の初期値は 3 である。double(a) を呼ぶと，関数の中では仮引数 n に 3 の複製が渡され，n は 6 に書き換えられて 6 が返る。", "r": "問10", "pg": 76}, {"no": 11, "ch": 1, "title": "戻り値を if の条件式に直接使う", "d": 2, "n": 4, "a": "イ", "x": {"ア": "≧ を ＞ と取り違え，arr[3]＝10 を false として 12 － 1 － 1 － 1 ＋ 25 とした境界の誤り", "ウ": "false のときの c ← c － 1 を見落とし，12 ＋ 10 ＋ 25 とした誤り", "エ": "条件を無視して全要素の合計を答えた誤り"}, "k": "isBig は比較式 n ≧ 10 の結果をそのまま返すので，戻り値は true か false であり，if の条件式として直接使える。", "r": "問11", "pg": 76}, {"no": 12, "ch": 1, "title": "3 つの値の中央値を返す関数", "d": 2, "n": 5, "a": "オ", "x": {"ア": "or を and にしたため，a ＝ b ＝ c 以外では決して成立せず，最初の if を通過した場合は常に c が返る誤り", "イ": "a が最小または最大である条件になっており，中央値の判定と逆になる誤り", "ウ": "「以下」を or で結んだだけの条件で，a が最小のときも a を返してしまう誤り", "エ": "昇順の並びしか調べておらず，c ≦ a ≦ b のときに c を返してしまう誤り"}, "k": "最初の if は「b が a と c の間にある」ことを，昇順と降順の 2 通りで調べている。", "r": "問12", "pg": 77}, {"no": 13, "ch": 1, "title": "要素番号の範囲を確認して要素を返す", "d": 3, "n": 5, "a": "ウ", "x": {"ア": "下限を 0 と取り違え，i＝0 のときに存在しない arr[0] を参照してしまう境界の誤り", "イ": "or を and にしたため両方を同時に満たすことがなく，範囲外でも arr[i] を参照してしまう誤り", "エ": "上限しか調べておらず，i が 0 以下のときに存在しない要素を参照してしまう誤り", "オ": "不等号に等号を付けたため，有効な両端の要素番号 1 と arrの要素数 まで －1 になる境界の誤り"}, "k": "有効な要素番号は 1 以上 arrの要素数 以下である。", "r": "問13", "pg": 77}, {"no": 14, "ch": 1, "title": "繰返しの中から呼ばれる関数の呼び出し回数", "d": 3, "n": 4, "a": "ウ", "x": {"ア": "繰返しの回数だけを数え，1 回の繰返しで 2 回呼ばれる場合を見落とした誤り", "イ": "i＝2 のとき v＝14 ＞ 10 が成り立つことを見落とし，if の中の呼び出しを 1 回少なく数えた誤り", "エ": "if の条件を確認せず，毎回 2 回ずつ呼ばれると考えた誤り"}, "k": "shrink が呼ばれるたびに calls が 1 増えるので，呼び出し回数を数えればよい。", "r": "問14", "pg": 78}, {"no": 15, "ch": 2, "title": "min2 と max2 で clamp を組み立てる", "d": 2, "n": 5, "a": "エ", "x": {"ア": "max2 の引数に hi を渡しているため結果が常に hi になる誤り", "イ": "min2 と max2 の内外が逆で，max2(x, hi) が常に hi 以上になるため結果が常に lo になる誤り", "ウ": "内側が min2(lo, hi)＝lo になるため max2(x, lo) と同じになり，上限 hi で頭打ちにならない誤り", "オ": "内側が max2(lo, hi)＝hi になるため min2(x, hi) と同じになり，下限 lo で底上げされない誤り"}, "k": "まず min2(x, hi) で「x と hi の小さい方」を取ると，x が hi を超えている場合だけ hi に置き換わり，上限で頭打ちになる。", "r": "問15", "pg": 79}, {"no": 16, "ch": 2, "title": "合成した呼び出し f(g(x)) と g(f(x)) の違い", "d": 2, "n": 4, "a": "ア", "x": {"イ": "関数を適用する順序を入れ替えても同じ値になると考えた誤り", "ウ": "f(g(5)) と g(f(5)) の計算は正しいが引き算の順序を逆にした誤り", "エ": "差ではなく 9 ＋ 13 の和を答えた誤り"}, "k": "f(g(5)) は，まず内側の g(5)＝5 － 2 ＝ 3 が評価され，次にその戻り値を引数にした f(3)＝3 × 3 ＝ 9 が評価される。", "r": "問16", "pg": 79}, {"no": 17, "ch": 2, "title": "合計を返す関数を使って平均より大きい要素を数える", "d": 2, "n": 5, "a": "ア", "x": {"イ": "平均ではなく合計そのものと比較しており，ほとんどの要素が数えられない誤り", "ウ": "乗算の相手を取り違え，合計と要素の積を要素数と比較する意味のない式にした誤り", "エ": "n を掛ける辺を逆にした変形の誤り", "オ": "「より大きい」を「以上」と取り違え，平均ちょうどの要素まで数える境界の誤り"}, "k": "平均は sum(arr) ÷ n なので，求めたい条件は arr[i] ＞ sum(arr) ÷ n である。", "r": "問17", "pg": 80}, {"no": 18, "ch": 2, "title": "補助関数を組み合わせた三角形の判定", "d": 2, "n": 5, "a": "オ", "x": {"ア": "a についてしか調べておらず，b や c が長すぎる場合を見逃す誤り", "イ": "2 回とも a を先頭に調べており，b と c を調べていない誤り", "ウ": "c が先頭に来る呼び出しがなく，c が長すぎる (1, 2, 3) を true と判定してしまう誤り", "エ": "and を or にしたため，1 辺だけ条件を満たせば true になり，(1, 2, 3) のような成立しない組でも true になる誤り"}, "k": "shorter(p, q, r) は「p が残りの 2 辺 q，r の和より短い」ことを調べる。", "r": "問18", "pg": 80}, {"no": 19, "ch": 2, "title": "互いを呼び合う再帰", "d": 2, "n": 4, "a": "ア", "x": {"イ": "isOdd(5) の最後に isOdd(0) に着くと考えた誤り", "ウ": "isEven(3) の最後に isEven(0) に着くと考え，基底条件の関数を取り違えた誤り", "エ": "isOdd の基底条件が true，isEven の基底条件が false と読み違えて両方を逆にした誤り"}, "k": "n を 1 ずつ減らしながら呼ぶ関数が交互に入れ替わるので，最後に引数 0 でどちらの関数に着くかで結果が決まる。", "r": "問19", "pg": 80}, {"no": 20, "ch": 2, "title": "max2 を組み合わせた max3 の途中の戻り値", "d": 3, "n": 4, "a": "ウ", "x": {"ア": "max3 の戻り値そのもの，または最後の呼び出しの戻り値だけを答えた誤り", "イ": "内側の 2 回の呼び出しだけを数え，外側の max2 の呼び出しを見落とした誤り", "エ": "3 回の呼び出しがすべて最大値 9 を返すと考え 9 × 3 とした誤り"}, "k": "max3(6, 2, 9) では，外側の max2 を呼ぶ前に，その引数である内側の 2 つの max2 が先に評価される。", "r": "問20", "pg": 81}, {"no": 21, "ch": 2, "title": "2 つの判定関数を組み合わせたときの呼び出し回数", "d": 3, "n": 4, "a": "ウ", "x": {"ア": "isPos が true になった要素の個数（5，12，7 の 3 個）を答えた誤り", "イ": "要素 1 つにつき関数が 1 回しか呼ばれないと考えた誤り", "エ": "結果が確定しても残りの条件式を評価すると考え，毎回 2 回ずつ数えた誤り"}, "k": "check(n) の条件式 isPos(n) and isSmall(n) は左から評価され，isPos(n) が false ならその時点で結果が false と確定するので isSmall(n) は呼ばれない。", "r": "問21", "pg": 81}, {"no": 22, "ch": 2, "title": "補助関数で次の引数を決める再帰", "d": 3, "n": 4, "a": "ウ", "x": {"ア": "戻り値ではなく trail が値を足した回数を答えた誤り", "イ": "step が常に n － 3 を返すと考え，8 → 5 → 2 → －1 と進めて 8＋5＋2 とした誤り", "エ": "step が常に n － 1 を返すと考え，8 から 1 までの和を答えた誤り"}, "k": "trail は再帰するたびに，次の引数を step に決めてもらう。trail(8) では step(8)＝5 なので 8 ＋ trail(5) となる。", "r": "問22", "pg": 82}, {"no": 23, "ch": 2, "title": "倍数の個数を再帰で数える", "d": 3, "n": 5, "a": "オ", "x": {"ア": "個数ではなく倍数そのものの和を求めてしまう誤り", "イ": "倍数でないときと同じ式で，見つけた倍数を数えていない誤り", "ウ": "引数を減らしていないため，同じ n で isMul が真になり続けて止まらなくなる誤り", "エ": "1 の代わりに k を足しており，個数の k 倍が返る誤り"}, "k": "countMul は n を 1 ずつ減らしながら，各 n が k の倍数かどうかを isMul で調べる。", "r": "問23", "pg": 82}, {"no": 24, "ch": 2, "title": "再帰関数の戻り値を別の再帰関数に渡す", "d": 3, "n": 4, "a": "ア", "x": {"イ": "fact(0) または sumTo(0) の基底条件の呼び出しを数え落とした誤り", "ウ": "内側と外側を取り違えて fact(sumTo(3)) を計算した誤り（呼び出し回数は同じになる）", "エ": "外側の sumTo の呼び出しだけを数え，内側の fact の 4 回を数え落とした誤り"}, "k": "sumTo(fact(3)) では，引数を確定させるために先に内側の fact(3) が実行される。", "r": "問24", "pg": 82}, {"no": 25, "ch": 3, "title": "階乗を再帰で求める", "d": 1, "n": 4, "a": "ウ", "x": {"ア": "× を ＋ と読み違えて 4＋3＋2＋1 とした誤り", "イ": "再帰が 1 段で止まると考え 4 × 3 だけを計算した誤り", "エ": "fact(5) の値であり，引数の 4 を 5 と取り違えた誤り"}, "k": "fact(4) は n ＝ 0 ではないので 4 × fact(3) を計算しようとし，fact(3) が確定するまで待つ。", "r": "問25", "pg": 84}, {"no": 26, "ch": 3, "title": "階乗の基底条件", "d": 1, "n": 5, "a": "ア", "x": {"イ": "n が 0 以上の間は成立せず，fact(0) が 0 × fact(－1) に進んで結果が 0 になる誤り", "ウ": "fact(0) のとき基底条件に達せず，引数が負に進んで止まらなくなる境界の誤り", "エ": "n が 0 以外のとき再帰せずに常に 1 を返し，fact(0) も 0 × fact(－1)＝0 × 1＝0 と誤った値になる誤り", "オ": "条件が逆で，n が正のとき再帰せずに 1 を返してしまう誤り"}, "k": "再帰関数には，これ以上自分を呼ばずに値を返す基底条件が必要である。", "r": "問26", "pg": 84}, {"no": 27, "ch": 3, "title": "1 から n までの和の再帰式", "d": 1, "n": 5, "a": "オ", "x": {"ア": "自分の段の n を足し忘れ，基底条件の 0 がそのまま返る誤り", "イ": "和ではなく積の再帰式であり，sumTo(0)＝0 が掛かって常に 0 になる誤り", "ウ": "引数を減らしておらず，基底条件に到達せずに止まらなくなる誤り", "エ": "足す値を n － 1 とずらしたため，0 から n － 1 までの和になる添字のずれ"}, "k": "1 から n までの和は，「n」と「1 から n － 1 までの和」に分けられる。", "r": "問27", "pg": 84}, {"no": 28, "ch": 3, "title": "累乗を再帰で求める", "d": 1, "n": 4, "a": "ウ", "x": {"ア": "× を ＋ と読み違えて 2 を 5 回足した誤り", "イ": "基底条件を n ＝ 1 と誤読し，2 を掛ける回数を 1 回少なく数えた誤り", "エ": "2 を 6 回掛けた誤りで，基底条件の power(2, 0) でも 2 を掛けると考えた"}, "k": "再帰のたびに n だけが 1 ずつ減り，x は 2 のまま渡される。", "r": "問28", "pg": 85}, {"no": 29, "ch": 3, "title": "カウントダウンの出力", "d": 1, "n": 4, "a": "エ", "x": {"ア": "帰りがけの出力と 0 の出力の両方を誤ったもの", "イ": "n ＞ 0 を n ≧ 0 と誤読し，0 まで出力した境界の誤り", "ウ": "出力を再帰呼び出しの後に置いたときの順序であり，行きがけと帰りがけを取り違えた誤り"}, "k": "countDown(3) では 3 ＞ 0 が真なので，まず 3 を出力してから countDown(2) を呼ぶ。", "r": "問29", "pg": 85}, {"no": 30, "ch": 3, "title": "足し算を再帰で書く", "d": 1, "n": 5, "a": "オ", "x": {"ア": "a を増やしていないので，b をいくら減らしても元の a がそのまま返る誤り", "イ": "b が減らないため基底条件に到達せず止まらなくなる誤り", "ウ": "a を減らす向きを誤り，a － b が返ってしまう誤り", "エ": "戻り値に a を足しながら b 回再帰するため，a × (b ＋ 1) になってしまう誤り"}, "k": "a ＋ b は，a を 1 増やし b を 1 減らしても値が変わらない。", "r": "問30", "pg": 86}, {"no": 31, "ch": 3, "title": "再帰の呼び出し回数を数える", "d": 1, "n": 4, "a": "ウ", "x": {"ア": "最初の walk(5) と最後の walk(0) の両方を数え落とした誤り", "イ": "引数が 0 の呼び出しでは count が増えないと考え，最後の 1 回を数え落とした誤り", "エ": "呼び出し回数ではなく引数の合計 5＋4＋3＋2＋1 を答えた誤り"}, "k": "walk が呼ばれるたびに，条件に関係なく必ず count が 1 増える。", "r": "問31", "pg": 86}, {"no": 32, "ch": 3, "title": "文字列を再帰で組み立てる", "d": 1, "n": 5, "a": "イ", "x": {"ア": "引数を減らしておらず，基底条件に到達せずに止まらなくなる誤り", "ウ": "1 段で 2 個ずつ付けるため，\"*\" が 2n 個になる誤り", "エ": "引数を 2 ずつ減らすため，n が奇数のとき 0 を飛び越えて負の引数に進み止まらなくなる誤り", "オ": "自分の段の \"*\" を付け忘れ，基底条件の空文字列がそのまま返る誤り"}, "k": "\"*\" を n 個並べた文字列は，「\"*\" を 1 個」と「\"*\" を n － 1 個並べた文字列」をつなげたものである。", "r": "問32", "pg": 86}, {"no": 33, "ch": 3, "title": "偶数判定の基底条件", "d": 2, "n": 5, "a": "オ", "x": {"ア": "2 ずつ引く経路の途中の奇数を選んだが，isEven(1) が基底条件に達せず止まらなくなる誤り", "イ": "偶数の 2 で false を返してしまい，さらに isEven(1) が負の引数に進んで止まらなくなる誤り", "ウ": "isEven(2) が false になってしまう境界の誤り", "エ": "0 以外のすべてで false を返し，正の偶数を奇数と判定してしまう誤り"}, "k": "n から 2 ずつ引いていくと，偶数はちょうど 0 に，奇数はちょうど 1 にたどり着く。", "r": "問33", "pg": 87}, {"no": 34, "ch": 3, "title": "減算による最大公約数", "d": 2, "n": 4, "a": "イ", "x": {"ア": "2 数が 1 になるまで引き続けると考えた誤り", "ウ": "小さい方の引数をそのまま答えた誤り（21 は 6 で割り切れない）", "エ": "1 回だけ引いた gcd(15, 6) の時点で止まると考えた誤り"}, "k": "gcd(21, 6) は a ＞ b なので gcd(15, 6) を呼ぶ。", "r": "問34", "pg": 87}, {"no": 35, "ch": 3, "title": "最大公約数の再帰式", "d": 2, "n": 5, "a": "オ", "x": {"ア": "両方の引数を差に置き換えたため，次の呼び出しで直ちに差そのものが返る誤り", "イ": "a ＜ b のときの式をそのまま置いたもので，b － a が負になり止まらなくなる誤り", "ウ": "引数の並びを取り違え，a が減らずに a － b との間を往復して止まらなくなる誤り", "エ": "引く向きが逆で，第 1 引数が負になり止まらなくなる誤り"}, "k": "a ＞ b のときは，大きい方の a から小さい方の b を引き，b はそのまま残して再帰する。", "r": "問35", "pg": 88}, {"no": 36, "ch": 3, "title": "n を足す再帰と足さない再帰", "d": 2, "n": 4, "a": "ウ", "x": {"ア": "2 つの関数が同じ値を返すと考えた誤り", "イ": "g(4) の値そのものを答えた誤り", "エ": "f(4) の値そのものを答え，g(4) を引き忘れた誤り"}, "k": "f(4) は 4 ＋ f(3) → 4 ＋ 3 ＋ f(2) → 4 ＋ 3 ＋ 2 ＋ f(1) → 4 ＋ 3 ＋ 2 ＋ 1 ＋ f(0) と展開され，f(0)＝3 なので 4＋3＋2＋1＋3＝13 になる。", "r": "問36", "pg": 88}, {"no": 37, "ch": 3, "title": "基底条件の違いによる sumTo(0) の差", "d": 2, "n": 4, "a": "イ", "x": {"ア": "sumA(0) の基底条件が 1 を返すと取り違えた誤り", "ウ": "sumB(0) も 0 を返すと考え，基底条件 n ≦ 1 が 0 にも当てはまることを見落とした誤り", "エ": "sumB(3) で基底条件の 1 と n＝1 の段の 1 を二重に足した誤り"}, "k": "sumA(0) は基底条件 n ＝ 0 が成立して 0 を返す。", "r": "問37", "pg": 88}, {"no": 38, "ch": 3, "title": "再帰の深さを記録する", "d": 2, "n": 4, "a": "イ", "x": {"ア": "基底条件の f(1) では depth が増えないと考え，1 段少なく数えた誤り", "ウ": "引数の 7 をそのまま答えた誤り", "エ": "f(7) の戻り値を答えた誤り"}, "k": "f は呼び出しの入口で depth を 1 増やし，出口で 1 減らすので，depth は「今，何段重なって実行中か」を表す。", "r": "問38", "pg": 89}, {"no": 39, "ch": 3, "title": "掛け算を足し算の再帰で書く", "d": 2, "n": 5, "a": "オ", "x": {"ア": "a を足す代わりに a を倍にして渡しており，基底条件の 0 がそのまま返る誤り", "イ": "減らす引数を取り違え，b が 0 にならず止まらなくなる誤り", "ウ": "足し算のはずが掛け算になっており，基底条件の 0 が掛かって常に 0 になる誤り", "エ": "足す値を a ではなく b にしたため，b ＋ (b － 1) ＋ … ＋ 1 になる誤り"}, "k": "a × b は「a を b 回足したもの」なので，a × b＝a ＋ a × (b － 1) と分解できる。", "r": "問39", "pg": 89}, {"no": 40, "ch": 3, "title": "2 つ前の値を使う再帰", "d": 3, "n": 4, "a": "ウ", "x": {"ア": "g(4) の値であり，1 段手前で止めた誤り", "イ": "2 倍を忘れて g(4) ＋ g(3)＝11 ＋ 5 とした誤り", "エ": "2 倍を掛ける項を取り違え 2 × g(4) ＋ g(3)＝22 ＋ 5 とした誤り"}, "k": "小さい n から順に値を確定させると追いやすい。g(0)＝1，g(1)＝1 は基底条件である。", "r": "問40", "pg": 89}, {"no": 41, "ch": 4, "title": "i 番目以降の合計を再帰で求める", "d": 1, "n": 4, "a": "イ", "x": {"ア": "開始位置を i ＋ 1 と取り違え，arr[4] から足した添字のずれ（6＋3）", "ウ": "開始位置を i － 1 と取り違え，arr[2] から足した添字のずれ（7＋1＋6＋3）", "エ": "引数 i を無視して配列全体を合計した誤り"}, "k": "sumFrom(arr, 3) は arr[3] ＋ sumFrom(arr, 4) を返す。", "r": "問41", "pg": 91}, {"no": 42, "ch": 4, "title": "i 番目までの合計の再帰式", "d": 1, "n": 5, "a": "イ", "x": {"ア": "i を増やす向きに再帰しており，基底条件の 0 に近づかず止まらない誤り", "ウ": "足す要素が 1 つ手前にずれ，i＝1 のときに存在しない arr[0] を参照する添字のずれ", "エ": "引数を変えずに自分自身を呼んでおり，同じ値で無限に再帰する誤り", "オ": "自分の要素を足し忘れており，最後まで 0 のまま返る誤り"}, "k": "1 番目から i 番目までの合計は，「i 番目の要素」と「1 番目から i － 1 番目までの合計」の和である。", "r": "問42", "pg": 91}, {"no": 43, "ch": 4, "title": "再帰で最大値を求める比較条件", "d": 1, "n": 5, "a": "オ", "x": {"ア": "不等号の向きが逆で，最小値を求めてしまう誤り", "イ": "隣の要素とだけ比べており，残り全体の最大値 m と比べていない誤り（{5, 8, 2, 6, 9} で 8 が返る）", "ウ": "末尾の要素とだけ比べており，途中の大きな値を見落とす誤り（{4, 7, 1} で 4 が返る）", "エ": "要素番号 i と値 m を比べており，意味が合わない誤り"}, "k": "m には i ＋ 1 番目以降の最大値が入っている。", "r": "問43", "pg": 91}, {"no": 44, "ch": 4, "title": "再帰による線形探索", "d": 1, "n": 4, "a": "エ", "x": {"ア": "基底条件の戻り値と取り違え，見つからなかったと誤った", "イ": "開始位置 3 を無視して先頭から探し，arr[2] の位置を答えた誤り", "ウ": "開始位置の要素番号をそのまま答えた誤り（arr[3]＝9 は x と等しくない）"}, "k": "探索は i＝3 から始まるので，arr[2]＝2 は調べられない。", "r": "問44", "pg": 92}, {"no": 45, "ch": 4, "title": "出現回数を再帰で数える", "d": 1, "n": 5, "a": "ウ", "x": {"ア": "引数を進めずに自分自身を呼んでおり，同じ要素で無限に再帰する誤り", "イ": "個数ではなく要素番号を足し込んでしまう意味の取り違え", "エ": "見つけても 1 を足しておらず，常に 0 が返る誤り", "オ": "最初に見つけた時点で探索をやめてしまい，2 個目以降を数えない誤り"}, "k": "arr[i] が x と等しいとき，i 番目以降の出現回数は「この 1 個」と「i ＋ 1 番目以降の出現回数」の和である。", "r": "問45", "pg": 92}, {"no": 46, "ch": 4, "title": "再帰で配列を逆順に出力する", "d": 1, "n": 4, "a": "イ", "x": {"ア": "最初の呼び出し printRev(arr, 1) の出力を数え落とした誤り", "ウ": "出力が再帰呼び出しの前にあると読み違え，先頭から順に出力した誤り", "エ": "先頭の要素だけが末尾に回ると誤解した誤り"}, "k": "出力の前に再帰呼び出しがあるので，各段は自分の出力を後回しにして先に次の段を呼ぶ。", "r": "問46", "pg": 93}, {"no": 47, "ch": 4, "title": "末尾から探索する再帰の基底条件", "d": 2, "n": 5, "a": "オ", "x": {"ア": "i は減っていくので条件が決して成立せず，要素番号 0 以下を参照して止まらない誤り", "イ": "最初の呼び出しで必ず成立し，常に 0 が返る誤り", "ウ": "先頭の要素を調べる前に 0 を返してしまう境界の誤り（x が arr[1] にだけあるとき見つからない）", "エ": "比較の結果を基底条件に置いてしまい，末尾が x でなければ即座に 0 が返る誤り"}, "k": "i は arrの要素数 から始まって 1 ずつ減っていくので，調べる要素がなくなるのは i が 1 より小さくなったときである。", "r": "問47", "pg": 93}, {"no": 48, "ch": 4, "title": "両端から内側へ進む範囲の合計", "d": 2, "n": 4, "a": "イ", "x": {"ア": "中央の arr[4]＝3 を足し忘れ，l ＝ r でも 0 が返ると誤解した", "ウ": "中央の arr[4]＝3 を両端として二重に足した誤り", "エ": "引数 l，r を無視して配列全体を合計した誤り"}, "k": "sumRange(arr, 2, 6) は arr[2] ＋ arr[6] ＋ sumRange(arr, 3, 5)＝2 ＋ 4 ＋ sumRange(arr, 3, 5) を返す。", "r": "問48", "pg": 93}, {"no": 49, "ch": 4, "title": "昇順に並んでいるかを再帰で判定する", "d": 2, "n": 5, "a": "エ", "x": {"ア": "比較相手が 1 つ手前にずれ，i＝1 のとき存在しない arr[0] を参照する添字のずれ", "イ": "不等号の向きが逆で，昇順のときに false が返る誤り", "ウ": "等しい要素が並ぶ場合まで false にしてしまう境界の誤り", "オ": "先頭の要素とだけ比べており，途中の下がりを見落とす誤り（{2, 7, 4, 9} で true が返る）"}, "k": "昇順でないと言い切れるのは，ある要素が次の要素より大きいときである。", "r": "問49", "pg": 94}, {"no": 50, "ch": 4, "title": "再帰で範囲を反転した結果", "d": 2, "n": 4, "a": "ア", "x": {"イ": "最初の交換（arr[2] と arr[6]）を飛ばし，内側の組 arr[3] と arr[5] だけを交換した誤り", "ウ": "範囲 l，r を無視して配列全体を反転した誤り", "エ": "1 回目の交換だけで終わると考え，内側の再帰呼び出しを追わなかった誤り"}, "k": "reverse(arr, 2, 6) では 2 ＜ 6 なので arr[2]＝9 と arr[6]＝8 を交換し，配列は {4, 8, 1, 7, 3, 9} になる。", "r": "問50", "pg": 94}, {"no": 51, "ch": 4, "title": "2 つの配列が最初に異なる位置", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "条件が逆で，最初に等しい位置を返してしまう誤り", "イ": "a の隣どうしを比べており，b をまったく見ていない誤り", "エ": "a の方が大きいときしか検出できず，b の方が大きい違いを見落とす誤り（{2, 6, 8} と {2, 9, 8} で 0 が返る）", "オ": "b 側の要素番号が 1 つずれ，同じ位置どうしを比べていない添字のずれ"}, "k": "求めたいのは「同じ要素番号の位置で a と b の値が異なる」最初の i なので，条件は a[i] ≠ b[i] である。", "r": "問51", "pg": 95}, {"no": 52, "ch": 4, "title": "走査の向きと出力位置の組合せ", "d": 3, "n": 4, "a": "エ", "x": {"ア": "printA も printB も要素番号の小さい方から出力すると誤解した", "イ": "printB が要素番号の小さい方から出力すると誤解し，進む向きを見落とした誤り", "ウ": "printA が出力してから再帰すると読み違え，先頭から順に出力した誤り"}, "k": "「進む向き」と「出力の位置」の組合せで出力の並びが決まるため，どちらも末尾側の要素から出力されることになり，全体の出力は 5 8 3 8 3 となる。", "r": "問52", "pg": 95}, {"no": 53, "ch": 4, "title": "最小値の要素番号を再帰で求める", "d": 3, "n": 5, "a": "オ", "x": {"ア": "要素番号どうしの比較で常に真になり，値を見ずに i がそのまま返る誤り", "イ": "値 arr[i] と要素番号 p を比べており，意味が合わない誤り", "ウ": "不等号の向きが逆で，最大値の要素番号を求めてしまう誤り", "エ": "等しいときに手前の要素番号へ更新されず，最小値が複数あると後ろの要素番号が返る境界の誤り（{5, 2, 8, 2, 7} で 4 が返る）"}, "k": "p には i ＋ 1 番目以降の最小値の要素番号が入っているので，比べるのは値どうし，すなわち arr[i] と arr[p] である。", "r": "問53", "pg": 95}, {"no": 54, "ch": 4, "title": "隣り合う要素の差の最大値を再帰で求める", "d": 3, "n": 5, "a": "ア", "x": {"イ": "最後の隣接組を比べる前に 0 を返してしまい，末尾の差を見落とす誤り（{2, 3, 9} で 1 が返る）", "ウ": "最初の呼び出しで必ず成立し，常に 0 が返る誤り", "エ": "i によらない条件で決して成立せず，配列の範囲を超えて再帰が止まらない誤り", "オ": "i が arrの要素数 のときも先へ進み，存在しない arr[arrの要素数 ＋ 1] を参照する境界の誤り"}, "k": "基底条件の直後で arr[i] と arr[i ＋ 1] を参照するので，i ＋ 1 が arrの要素数 以下のときだけ先へ進んでよい。", "r": "問54", "pg": 96}, {"no": 55, "ch": 5, "title": "出力の位置で変わる出力順", "d": 1, "n": 4, "a": "ア", "x": {"イ": "どちらも出力してから再帰すると誤解し，両方を 3 2 1 とした", "ウ": "どちらも再帰から戻ってから出力すると誤解し，両方を 1 2 3 とした", "エ": "preOut と postOut の出力順を逆に取り違えた誤り"}, "k": "preOut(3) は先に 3 を出力してから preOut(2) を呼び，preOut(2) は 2 を出力してから preOut(1) を呼び，preOut(1) は 1 を出力してから preOut(0) を呼んで止まる。", "r": "問55", "pg": 97}, {"no": 56, "ch": 5, "title": "2 ずつ減らす再帰の呼び出し回数", "d": 1, "n": 4, "a": "イ", "x": {"ア": "基底条件で止まった呼び出しを数え落とした，または戻り値 3 と混同した誤り", "ウ": "引数 n の値をそのまま呼び出し回数と誤解した", "エ": "1 ずつ減る再帰と混同して n ＋ 1 回とした誤り"}, "k": "calls は関数の先頭で増やしているので，基底条件で止まる呼び出しも含めて，stepDown が呼ばれた回数がそのまま数えられる。", "r": "問56", "pg": 97}, {"no": 57, "ch": 5, "title": "二分再帰で基底条件に達する回数", "d": 1, "n": 4, "a": "イ", "x": {"ア": "n＝1 と n＝2 の 2 種類の引数があると考え，種類の数を答えた誤り", "ウ": "引数 n の値をそのまま答えた誤り", "エ": "基底条件以外も含めた呼び出しの総回数を答えた誤り"}, "k": "hits は基底条件で 1 を返すときだけ増えるので，呼び出し木の葉の数を数えればよい。", "r": "問57", "pg": 97}, {"no": 58, "ch": 5, "title": "二分再帰で大域カウンタを増やす", "d": 1, "n": 4, "a": "イ", "x": {"ア": "再帰呼び出しが 1 本の線形再帰と考え，n の値をそのまま答えた誤り", "ウ": "n ＝ 0 の呼び出しでも cnt が増えると考えた誤り", "エ": "何もしない呼び出しも含めた呼び出しの総回数を答えた誤り"}, "k": "cnt が増えるのは n ＞ 0 の呼び出しだけである。split(3) で cnt＝1 となり，split(2) を呼ぶ。", "r": "問58", "pg": 98}, {"no": 59, "ch": 5, "title": "自分・左・右の順に出力する二分再帰", "d": 1, "n": 4, "a": "ウ", "x": {"ア": "2 つ目の再帰呼び出しを見落として線形再帰として読んだ誤り", "イ": "同じ深さの呼び出しがまとめて出力されると誤った（幅優先）順序", "エ": "出力を 2 つの再帰呼び出しの後に置いたと誤った順序"}, "k": "出力が再帰呼び出しの前にあるので，各呼び出しは自分の値を先に出力してから 2 つの子の呼び出しに進む。", "r": "問59", "pg": 98}, {"no": 60, "ch": 5, "title": "帰りがけに増やすカウンタ", "d": 1, "n": 4, "a": "エ", "x": {"ア": "再帰の後ろにある文は実行されないと考えた誤り", "イ": "最も深い back(0) でだけ 1 回増えると考え，戻った先の各呼び出しでも増えることを見落とした誤り", "ウ": "back(0) の呼び出しを数えず，引数 3 をそのまま答えた誤り"}, "k": "back(3) は cnt を増やす前に back(2) を呼び，back(2) は back(1) を，back(1) は back(0) を呼ぶ。", "r": "問60", "pg": 99}, {"no": 61, "ch": 5, "title": "呼び出し回数を戻り値で数える", "d": 1, "n": 5, "a": "オ", "x": {"ア": "回数ではなく 1 から n までの和を足してしまう誤り", "イ": "引数が減らず基底条件に近づかないので，呼び出しが止まらない誤り", "ウ": "自分自身の 1 回を足していないので，n によらず基底条件の 1 しか返らない誤り", "エ": "二分再帰の回数と混同し，倍々に数えてしまう誤り"}, "k": "howMany(n) の呼び出し回数は，「自分自身の 1 回」＋「howMany(n － 1) が引き起こす呼び出し回数」である。", "r": "問61", "pg": 99}, {"no": 62, "ch": 5, "title": "行きと帰りで 2 回出力する再帰", "d": 2, "n": 4, "a": "エ", "x": {"ア": "戻りがけの出力も引数の大きい順になると誤解した", "イ": "再帰呼び出しを待たずに各段の 2 つの出力を続けて行うと誤解した", "ウ": "行きと帰りの出力を入れ替えて読んだ誤り"}, "k": "twice(3) は 3 を出力してから twice(2) を呼ぶ。", "r": "問62", "pg": 99}, {"no": 63, "ch": 5, "title": "帰りがけに大域配列へ書き込む", "d": 2, "n": 4, "a": "ア", "x": {"イ": "最初の呼び出しの書き込みだけが残ると誤解した", "ウ": "再帰呼び出しの前に書き込むと読み違え，一つ前の要素が 0 のまま n を足した誤り（要素番号の大きい方から書き込まれた場合）", "エ": "引数 n を無視して 5 番目まで書き込んだ誤り"}, "k": "build(4) は先に build(3) を呼び，build(3) は build(2) を呼び，build(2) は build(1) を呼ぶ。", "r": "問63", "pg": 100}, {"no": 64, "ch": 5, "title": "基底条件でだけ別の値を出力する再帰", "d": 2, "n": 4, "a": "ア", "x": {"イ": "n＝1 で基底条件に入ると読み違え，1 ＋ 10 を出力したとした誤り", "ウ": "基底条件での出力を見落とした誤り", "エ": "基底条件に入るときの n を 0 と思い込み，0 ＋ 10 とした誤り"}, "k": "show(5) は 5 ≦ 0 が偽なので 5 を出力し show(3) を呼ぶ。", "r": "問64", "pg": 100}, {"no": 65, "ch": 5, "title": "左・自分・右の順に出力する二分再帰", "d": 2, "n": 4, "a": "エ", "x": {"ア": "出力を 2 つの再帰呼び出しの前に置いたと誤った順序", "イ": "出力を 2 つの再帰呼び出しの後に置いたと誤った順序", "ウ": "2 つ目の再帰呼び出し inOrder(n － 2) を見落とした誤り"}, "k": "出力は 1 つ目の再帰呼び出しが全て終わってから行われ，その後で 2 つ目の再帰呼び出しに進む。", "r": "問65", "pg": 101}, {"no": 66, "ch": 5, "title": "呼び出し回数と戻り値を同時に追う", "d": 2, "n": 4, "a": "イ", "x": {"ア": "回数は正しいが，5 の階乗と取り違えた誤り", "ウ": "回数を数え落としたうえ，4 × 3 で止めた誤り", "エ": "基底条件 n ＝ 0 の呼び出しを回数に数えなかった誤り"}, "k": "「n の階乗を求めるときの呼び出し回数は n ではなく n ＋ 1」となる点が要点である。", "r": "問66", "pg": 101}, {"no": 67, "ch": 5, "title": "呼び出しの深さと総回数の違い", "d": 2, "n": 4, "a": "エ", "x": {"ア": "probe(2) の 3 回を数えず，probe(3) の 4 回に probe(2) の 1 回だけを足した誤り", "イ": "depth が帰りがけに減ることを見落とし，深さも総回数と同じになると考えた誤り", "ウ": "maxDepth を 1 回目の probe(2) の 3 のままとし，probe(3) で 4 に更新されることを見落とした誤り"}, "k": "calls は 2 回の呼び出しを通じて増え続けるので 3 ＋ 4 ＝ 7 である。", "r": "問67", "pg": 101}, {"no": 68, "ch": 5, "title": "基底条件でだけ出力する二分再帰", "d": 2, "n": 4, "a": "ア", "x": {"イ": "右側の呼び出し leaf(n － 2) を先に評価したときの順序（評価順の誤り）", "ウ": "leaf(5) の出力と取り違えた誤り", "エ": "出力回数 5 は合っているが，出力順を並べ替えてしまった誤り"}, "k": "呼び出し木を左から順にたどる。leaf(4) → leaf(3) → leaf(2) → leaf(1) で最初の出力 1，次に leaf(2) の右側 leaf(0) で出力 0。", "r": "問68", "pg": 102}, {"no": 69, "ch": 5, "title": "配列の要素数で決まる呼び出し回数", "d": 3, "n": 4, "a": "イ", "x": {"ア": "基底条件で止まった sumOdd(arr, 9) の呼び出しを数え落とした誤り", "ウ": "要素数 7 をそのまま呼び出し回数と誤解した（1 ずつ進む再帰と混同）", "エ": "要素数 ＋ 1 の 8 回とし，要素番号が 2 ずつ進むことを見落とした誤り"}, "k": "呼び出し回数は配列に入っている値ではなく，要素番号 i が arrの要素数 を超えるまで何回 2 を足せるかで決まる。", "r": "問69", "pg": 102}, {"no": 70, "ch": 5, "title": "行きと帰りで大域配列を埋める順序", "d": 3, "n": 4, "a": "ア", "x": {"イ": "trace(n) の行きと帰りの書き込みが隣り合って行われると考え，再帰呼び出しがその間に挟まることを見落とした誤り", "ウ": "帰りがけの書き込みも行きがけと同じ 3，2，1 の順で行われると考えた誤り（戻りは深い方から順である）", "エ": "行きがけの書き込みを 1 から始まる順と取り違えた誤り"}, "k": "行きがけの書き込みは呼び出しの順，帰りがけの書き込みは戻りの順で行われる。", "r": "問70", "pg": 103}, {"no": 71, "ch": 6, "title": "フィボナッチ数列の値を求める", "d": 1, "n": 4, "a": "イ", "x": {"ア": "1 段少ない fib(4) の値を答えた誤り", "ウ": "1 段多い fib(6) の値を答えた誤り", "エ": "1 から 5 までの和（sumTo）と混同した誤り"}, "k": "fib(5) は fib(4) ＋ fib(3) に展開され，それぞれがさらに 2 つに分かれる。", "r": "問71", "pg": 104}, {"no": 72, "ch": 6, "title": "フィボナッチ数列の再帰式", "d": 1, "n": 5, "a": "ア", "x": {"イ": "和と積を取り違えた誤り（常に 1 になる）", "ウ": "同じ項を 2 回足して 2 倍にしてしまう誤り（1，1，2，4，8 となる）", "エ": "2 つ前の項を n － 2 という数値そのものと取り違えた誤り", "オ": "参照する項が 1 つずつ後ろにずれた添字のずれ"}, "k": "n 番目の値は「直前の 2 つの値の和」なので，1 つ前の fib(n － 1) と 2 つ前の fib(n － 2) を足せばよい。", "r": "問72", "pg": 104}, {"no": 73, "ch": 6, "title": "範囲を二分して合計を求める", "d": 1, "n": 4, "a": "エ", "x": {"ア": "後半 splitSum(arr, 4, 5) の値だけを答えた誤り", "イ": "前半 splitSum(arr, 1, 3) の値だけを答えた誤り", "ウ": "前半を m － 1 番目まで，後半を m ＋ 1 番目からと読み，中央の arr[3]＝2 を両方の範囲から外して数え落とした誤り"}, "k": "splitSum(arr, 1, 5) では m ＝ 1 ＋ half(4) ＝ 3 なので，splitSum(arr, 1, 3) ＋ splitSum(arr, 4, 5) に分かれる。", "r": "問73", "pg": 104}, {"no": 74, "ch": 6, "title": "ハノイの塔の手数を求める再帰式", "d": 1, "n": 5, "a": "エ", "x": {"ア": "符号を誤り，手数が負になる誤り", "イ": "再帰の内容を「n 手増える」と取り違えた誤り", "ウ": "最も大きい円盤を移す 1 手を忘れた誤り（常に 0 になる）", "オ": "n － 1 枚を移す作業を 1 回分しか数えず，手数が n になってしまう誤り"}, "k": "n 枚の手数は「n － 1 枚を移す手数」＋「最大の円盤を移す 1 手」＋「n － 1 枚をもう一度移す手数」なので，moves(n － 1) が 2 回と 1 を足した 2 × moves(n － 1) ＋ 1 になる。", "r": "問74", "pg": 105}, {"no": 75, "ch": 6, "title": "組合せの数の基底条件", "d": 1, "n": 5, "a": "オ", "x": {"ア": "or と and を取り違え，n ＝ r ＝ 0 以外では止まらなくなる誤り", "イ": "1 個も選ばない場合（r ＝ 0）を落とし，左側の呼び出しが止まらなくなる誤り", "ウ": "全部を選ぶ場合（r ＝ n）を落とし，右側の呼び出しが止まらなくなる誤り", "エ": "r ＝ n を n ＝ 0 と取り違え，comb(1, 1) などが 2 になってしまう誤り"}, "k": "再帰式 comb(n － 1, r － 1) ＋ comb(n － 1, r) は，左側で r が減り，右側で n だけが減る。", "r": "問75", "pg": 105}, {"no": 76, "ch": 6, "title": "フィボナッチ数列の呼び出し回数", "d": 2, "n": 4, "a": "ウ", "x": {"ア": "基底条件に達した呼び出しを数えず，再帰式を実行した回数だけを数えた誤り", "イ": "戻り値 fib(5)＝5 と混同した誤り", "エ": "深さ 4 の完全二分木と誤解して 2 の 4 乗 － 1 とした誤り"}, "k": "count は関数に入るたびに 1 増えるので，fib が呼ばれた総回数を表す。", "r": "問76", "pg": 106}, {"no": 77, "ch": 6, "title": "二分探索で進む向きの空欄", "d": 2, "n": 5, "a": "イ", "x": {"ア": "調べ終えた m を範囲に残す誤り（l と r が隣接したとき同じ引数で呼び続けて止まらない）", "ウ": "向きを誤ったうえに範囲が縮まらず，同じ引数で呼び続けて止まらない誤り", "エ": "大小を取り違えて左半分へ進む誤り", "オ": "末尾を不要に 1 つ狭め，x が末尾にあるときに見つけられない境界の誤り"}, "k": "arr[m] ＜ x が真ということは，配列が昇順なので x は m 番目より後ろにしかない。", "r": "問77", "pg": 106}, {"no": 78, "ch": 6, "title": "範囲を二分して最大値を求める", "d": 2, "n": 5, "a": "オ", "x": {"ア": "前半とほぼ同じ範囲を再び調べる誤り（後半が調べられず，2 要素の範囲では止まらない）", "イ": "後半の先頭を 1 つ飛ばす添字のずれ（2 要素の範囲では後半が l ＞ r の空範囲になり，基底条件がないため範囲外の要素を参照してしまう）", "ウ": "m 番目を両方の範囲に含める誤り（2 要素の範囲で同じ引数を呼び続けて止まらない）", "エ": "後半の最大値でなく後半の先頭の要素 1 つだけと比べる誤り"}, "k": "a は前半 l 番目から m 番目までの最大値なので，b には残りの後半，すなわち m ＋ 1 番目から r 番目までの最大値を入れなければならない。", "r": "問78", "pg": 106}, {"no": 79, "ch": 6, "title": "ハノイの塔の手順の出力", "d": 2, "n": 4, "a": "ア", "x": {"イ": "1 回目の再帰呼び出しで目的の柱と経由の柱を入れ替えずに読んだ誤り", "ウ": "出力を 2 つの再帰呼び出しの後に置いたと誤った順序", "エ": "出力を再帰呼び出しの前に置いたと誤った順序（大きい円盤を先に動かしている）"}, "k": "hanoi(2, \"A\", \"B\", \"C\") はまず上の 1 枚を A から C へ退避するために hanoi(1, \"A\", \"C\", \"B\") を呼ぶ。", "r": "問79", "pg": 107}, {"no": 80, "ch": 6, "title": "2 の累乗を二分再帰で求めるときの呼び出し回数", "d": 2, "n": 4, "a": "エ", "x": {"ア": "再帰呼び出しを 1 回ずつと考えた線形再帰の回数（n ＋ 1）", "イ": "基底条件 n＝0 の 8 回を数え落とした誤り", "ウ": "戻り値 2 の 3 乗（基底条件に達した回数）と混同した誤り"}, "k": "twoPow(3) は twoPow(2) を 2 回呼び，それぞれの twoPow(2) は twoPow(1) を 2 回，それぞれの twoPow(1) は twoPow(0) を 2 回呼ぶ。", "r": "問80", "pg": 107}, {"no": 81, "ch": 6, "title": "組合せの数を二分再帰で求める", "d": 2, "n": 4, "a": "イ", "x": {"ア": "右側の comb(4, 2) の値だけを答えた誤り", "ウ": "1 段多い comb(6, 2) の値を答えた誤り", "エ": "選ぶ順序を区別した 5 × 4 の値（順列）と混同した誤り"}, "k": "comb(5, 2) は comb(4, 1) ＋ comb(4, 2) に展開される。", "r": "問81", "pg": 108}, {"no": 82, "ch": 6, "title": "2 分木の節点数を再帰で数える", "d": 2, "n": 5, "a": "オ", "x": {"ア": "右の部分木を数え落とす誤り", "イ": "子の番号そのものを個数として足してしまう型・意味の取り違え", "ウ": "節点 i 自身の 1 を足し忘れ，常に 0 が返る誤り", "エ": "節点 i 自身を 2 回数え，節点数が 2 倍になる誤り"}, "k": "節点 i を根とする部分木の節点数は，「左の部分木の節点数」＋「右の部分木の節点数」＋「節点 i 自身の 1」である。", "r": "問82", "pg": 108}, {"no": 83, "ch": 6, "title": "再帰による二分探索の戻り値", "d": 3, "n": 4, "a": "ウ", "x": {"ア": "2 回目に arr[5] ＞ x となった時点で見つからないと判断した誤り", "イ": "1 回目の中央 m＝3 をそのまま答えた誤り", "エ": "2 回目の中央 m＝5 をそのまま答えた誤り"}, "k": "1 回目の呼び出しは l＝1，r＝6 なので m ＝ (1 ＋ 6) ÷ 2 ＝ 7 ÷ 2 ＝ 3（切り捨て）となり，arr[3]＝12 と 15 を比べる。", "r": "問83", "pg": 108}, {"no": 84, "ch": 6, "title": "隣接するまで絞り込む二分探索の終了条件", "d": 3, "n": 5, "a": "ア", "x": {"イ": "不等号の向きが逆で，最初の呼び出しで両端しか調べない誤り", "ウ": "3 要素の範囲でも打ち切ってしまい，中央の要素を調べ落とす境界の誤り", "エ": "m を範囲から外す方式の終了条件を流用した誤り（この分け方では l ＞ r にならず，1 要素になっても同じ引数で呼び続けて止まらない）", "オ": "範囲が 1 要素（r － l ＝ 0）になった場合を見落とし，止まらなくなる境界の誤り"}, "k": "この関数は範囲を「l から m」または「m ＋ 1 から r」に分けるだけで，m 番目そのものを範囲から外さない。", "r": "問84", "pg": 109}, {"no": 85, "ch": 6, "title": "2 分木の高さを再帰で求める", "d": 3, "n": 4, "a": "ウ", "x": {"ア": "左の部分木の高さ height(2) だけを見た誤り", "イ": "根の分の ＋ 1 を忘れ，辺の数で数えた誤り", "エ": "高さではなく節点の総数を答えた誤り"}, "k": "配列から木の形を読み取ると，節点 1 の子は左 2・右 3，節点 2 の子は右 4 だけ，節点 3 の子は左 5 だけ，節点 5 の子は右 6 だけで，4 と 6 は葉である。", "r": "問85", "pg": 109}, {"no": 86, "ch": 6, "title": "部分和ができるかを採る・採らないの再帰で調べる", "d": 3, "n": 5, "a": "オ", "x": {"ア": "or と and を取り違え，選ぶ場合と選ばない場合の両方が成り立つときしか true にならない誤り", "イ": "「選ばない」場合を調べず，先頭からの要素を全て選ぶ 1 通りしか試さない誤り", "ウ": "「選ぶ」側で i を進めておらず，同じ要素を何度も選べてしまう誤り", "エ": "選んだ分を引くべきところを足しており，目標が減らずに false ばかり返す誤り"}, "k": "i 番目の要素を「選ぶ」なら，残りの目標は k － arr[i] になり，次に調べるのは i ＋ 1 番目以降である。", "r": "問86", "pg": 110}, {"no": 87, "ch": 7, "title": "基底条件に届かない引数", "d": 1, "n": 4, "a": "ア", "x": {"イ": "0 の階乗は 1 という数学上の知識で答え，プログラムの基底条件が n ＝ 1 であることを見ていない誤り", "ウ": "先頭の 0 × を見て 0 が返ると考え，fact(－1) の評価が終わらないことを見落とした誤り", "エ": "fact(－1) の段で －1 が返ると考えた誤り"}, "k": "基底条件は n ＝ 1 のときだけ成立する。fact(0) は n ＝ 1 を満たさないので 0 × fact(－1) を計算しようとし，fact(－1) は －1 × fact(－2)，fact(－2) は －2 × fact(－3) と，引数は 1 から遠ざかる方向へ減り続ける。", "r": "問87", "pg": 111}, {"no": 88, "ch": 7, "title": "負の引数でも止まる基底条件", "d": 1, "n": 5, "a": "オ", "x": {"ア": "条件が逆で，正の n に対して最初の呼び出しで 0 を返してしまう誤り", "イ": "addUpTo(0) が 0 に届かず止まらないうえ，n ≧ 1 でも 1 を足し忘れる誤り", "ウ": "n が 0 以上なら正しく動くが，負の n では 0 を飛び越えて止まらなくなる境界の誤り", "エ": "条件が逆で，正の n では 0 を返し，負の n では再帰が止まらない誤り"}, "k": "基底条件は「等しいとき」ではなく「その値以下になったとき」で書くのが安全である。", "r": "問88", "pg": 111}, {"no": 89, "ch": 7, "title": "要素数 0 で 0 を返す基底条件", "d": 1, "n": 5, "a": "エ", "x": {"ア": "要素の値と残り個数を混同しており，arr[0] を参照してしまう誤り", "イ": "n ＝ 0 のときに止まらず，さらに arr[1] を加算しない境界の誤り", "ウ": "n ＝ 0 で止まらず arr[0] を参照してしまう境界の誤り", "オ": "再帰の最初の呼び出しで即座に 0 を返してしまい，何も足さない誤り"}, "k": "「先頭から 0 個の合計」は 0 なので，n ＝ 0 で 0 を返せば 0 ＋ 4 ＋ 7 ＋ 2 ＝ 13 が得られる。", "r": "問89", "pg": 111}, {"no": 90, "ch": 7, "title": "要素数 1 の配列に対する最大値", "d": 1, "n": 4, "a": "イ", "x": {"ア": "戻り値を要素番号 i と取り違えた誤り", "ウ": "i ＝ 1 では基底条件が成立しないと考え，再帰が止まらないとした誤り", "エ": "比較が一度も行われないので値が決まらず 0 になると考えた誤り"}, "k": "arr の要素数は 1 なので，最初の呼び出し maxTail(arr, 1) で i ＝ arrの要素数 が真になり，再帰に入らずに arr[1]＝6 をそのまま返す。", "r": "問90", "pg": 112}, {"no": 91, "ch": 7, "title": "基底条件の戻り値が全体に及ぶ", "d": 1, "n": 4, "a": "ア", "x": {"イ": "意図どおりの正しい和を答え，基底条件が 1 を返していることを見ていない誤り", "ウ": "addUp(0) は再帰に入らないので 0 になると考えた誤り（基底条件の戻り値を見ていない）", "エ": "addUp(1) でも基底条件と同じ 1 が返ると考え，n を足していない誤り"}, "k": "addUp(0) は基底条件 n ＝ 0 が真なので，再帰に入らず基底条件の戻り値 1 をそのまま返す。", "r": "問91", "pg": 112}, {"no": 92, "ch": 7, "title": "空の配列に備えた探索", "d": 1, "n": 5, "a": "オ", "x": {"ア": "末尾の要素を調べる前に 0 を返してしまう境界の誤り", "イ": "i は 1 から始まるので条件が成立せず，止まらずに範囲外を参照する誤り", "ウ": "末尾の要素を調べずに 0 を返してしまい，さらに空の配列では i＝1 ≠ 0 で範囲外を参照する境界の誤り", "エ": "最初の呼び出しで必ず 0 を返してしまい，何も探さない誤り"}, "k": "調べる要素番号 i が配列の範囲を超えたとき，すなわち i ＞ arrの要素数 になったときが「見つからなかった」状態である。", "r": "問92", "pg": 113}, {"no": 93, "ch": 7, "title": "引数が減らない再帰の修正", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "引数が増える方向へ進み，基底条件から遠ざかって止まらない誤り", "イ": "2 つ飛ばしで減るため，n が奇数のとき 0 を飛び越えて止まらず，偶数のときも和が足りない誤り", "エ": "oddSum(1) の中で再び oddSum(1) を呼ぶので止まらない誤り", "オ": "引数が減らず，基底条件に近づかないため呼び出しが止まらない誤り"}, "k": "n 番目の奇数は 2 × n － 1 であり，n 個の奇数の和は「n 番目の奇数」＋「n － 1 個の奇数の和」と分解できる。", "r": "問93", "pg": 113}, {"no": 94, "ch": 7, "title": "同じ値が並ぶ配列で最初の位置を返す", "d": 2, "n": 5, "a": "ア", "x": {"イ": "等しい要素しか探さず，x より大きい要素を見逃す誤り", "ウ": "「以上」を「より大きい」と取り違え，x と等しい要素を見逃す境界の誤り", "エ": "不等号の向きが逆で，x 未満の要素の位置を返してしまう誤り", "オ": "不等号の向きが逆で，x 以下の要素の位置を返してしまう誤り"}, "k": "「x 以上」は x と等しい値を含むので，条件は arr[i] ≧ x である。", "r": "問94", "pg": 113}, {"no": 95, "ch": 7, "title": "二つあるべき基底条件の片方が抜けたとき", "d": 2, "n": 4, "a": "エ", "x": {"ア": "意図どおりの正しい値 climb(4)＝3 を答え，基底条件の抜けの影響を見ていない誤り", "イ": "n ＝ 1 の基底条件がないと再帰が止まらないと考えた誤り（n ≦ 0 で負の引数も止まる）", "ウ": "climb(5) の正しい値 5 を答えた誤り（climb(4) の正しい値は 3）"}, "k": "climb(1) は 1 ≦ 0 が偽なので climb(0) ＋ climb(－1) を計算する。", "r": "問95", "pg": 114}, {"no": 96, "ch": 7, "title": "大域変数を初期化せずに 2 回目を呼ぶ", "d": 2, "n": 4, "a": "エ", "x": {"ア": "2 回目の addUp(2) の前に total が 0 に戻ると考え，2 ＋ 1 だけを答えた誤り", "イ": "再帰を無視して最初の引数 3 ＋ 2 だけを足した誤り", "ウ": "1 回目の addUp(3) の結果だけを答え，2 回目の積み上げを見落とした誤り"}, "k": "addUp(3) は total に 3，2，1，0 を順に加え，total は 0 → 3 → 5 → 6 → 6 となる。", "r": "問96", "pg": 114}, {"no": 97, "ch": 7, "title": "範囲が空になったときの基底条件", "d": 2, "n": 5, "a": "オ", "x": {"ア": "範囲の最後の要素 arr[r] を調べずに終わってしまう境界の誤り", "イ": "条件が逆で，範囲に 2 個以上あるときは最初の呼び出しで 0 を返してしまう誤り", "ウ": "r は減らないので l が r を超えても止まらず，範囲外を参照する誤り", "エ": "l ＝ r のときに 0 を返し，最後の要素を数え落とす境界の誤り"}, "k": "l は 1 ずつ増え，r は変わらないので，範囲は先頭側から縮んでいく。", "r": "問97", "pg": 115}, {"no": 98, "ch": 7, "title": "終了条件のない二分探索", "d": 3, "n": 4, "a": "エ", "x": {"ア": "最初に比較した中央の要素番号を答えた誤り", "イ": "見つからないときは 0 を返すという意図どおりに動くと考え，その基底条件が書かれていないことを見落とした誤り", "ウ": "最後に比較した arr[2] の要素番号を答えた誤り"}, "k": "l＝1，r＝5 で m＝3，arr[3]＝9 ＞ 7 なので左半分 bsearch(arr, 1, 2, 7) に進む。", "r": "問98", "pg": 115}, {"no": 99, "ch": 7, "title": "再帰を while 文に書き換える", "d": 3, "n": 5, "a": "ア", "x": {"イ": "不等号の向きが逆で，a ＜ b のとき a が負になり続けて止まらない誤り", "ウ": "a が b の倍数でないとき a が b を通り過ぎて負になり続け，止まらない誤り", "エ": "再帰の基底条件をそのまま継続条件に使った誤り（a ≧ b のときは一度も引かれず a がそのまま返り，a ＜ b のときは引き続けて止まらない）", "オ": "否定を取るときに ≧ を ＞ と誤り，a が b の倍数のとき b が残ってしまう境界の誤り"}, "k": "remSub は「a ＜ b なら止まって a を返し，そうでなければ a － b で続ける」という構造である。", "r": "問99", "pg": 115}, {"no": 100, "ch": 7, "title": "同じ引数で何回呼ばれるか", "d": 3, "n": 4, "a": "ウ", "x": {"ア": "同じ引数の呼び出しは 1 回だけと考えた誤り（呼び出し木の重複を見ていない）", "イ": "pair(3) が 2 回呼ばれることは追えたが，pair(4) から直接呼ばれる pair(2) を見落とした誤り", "エ": "hits ではなく引数の 5 をそのまま答えた，または pair(4) の戻り値 5 と取り違えた誤り"}, "k": "呼び出し木をたどる。pair(5) は pair(4) と pair(3) を呼ぶ。", "r": "問100", "pg": 116}];
+  var LABELS = ["ア", "イ", "ウ", "エ", "オ", "カ", "キ", "ク", "ケ", "コ"];
+  var U = CFG.unit;
+  // v1 と同じキー・形式（答え：{問の通し番号: 記号}）。v2 で足す記録は別キー（CFG.key2）：
+  //   lr … 前回の答え合わせの結果（1 正解／0 不正解／-1 未回答。「間違えた問題だけ」に使う）
+  //   j  … 判定済みの問 {問番号: 答え合わせした時の答え（未回答は ""）}。今の答えが同じ問だけ ○×・学びの欄を出す
+  //   retry … 解き直し中の問番号の並び、rounds … 周回の記録
+  var answers = {}, times = {}, st = { lr: {}, retry: null, rounds: [], j: {} };
+  var view = 0;
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v && typeof v === "object" ? v : d; } catch (e) { return d; } }
+  answers = load(CFG.key, {});
+  if (CFG.keyT) times = load(CFG.keyT, {});
+  st = load(CFG.key2, st);
+  if (!st.lr) st.lr = {};
+  if (!st.rounds) st.rounds = [];
+  if (!st.j || typeof st.j !== "object") st.j = {};
+  function save() {
+    try {
+      localStorage.setItem(CFG.key, JSON.stringify(answers));
+      if (CFG.keyT) localStorage.setItem(CFG.keyT, JSON.stringify(times));
+      localStorage.setItem(CFG.key2, JSON.stringify(st));
+    } catch (e) {}
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); }
+  // べき乗 x^n を上付き文字に（本の build_epub.py の SUP_RE と同じ書き方。小数の指数 e^－1.5 も）
+  var SUP = /\^(\([^)]*\)|（[^）]*）|－?[0-9A-Za-zρ]+(?:\.[0-9]+)?)/g;
+  function rich(s) { return esc(s).replace(SUP, function (_, x) { return "<sup>" + x.replace(/^[(（]|[)）]$/g, "") + "</sup>"; }); }
+  // 要点の頭の見出し：「考え方：」は外す、「速解き：」は小見出し
+  function pointHtml(k) {
+    if (k.indexOf("考え方：") === 0) return rich(k.slice(4));
+    if (k.indexOf("速解き：") === 0) return "<span class=\"kh\">速解き</span>" + rich(k.slice(4));
+    return rich(k);
+  }
+  function fmt(t, o) { return t.replace(/\{(\w+)\}/g, function (_, k) { return o[k] === undefined ? "" : o[k]; }); }
+  function $(id) { return document.getElementById(id); }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 
-  var root = document.getElementById("chapters");
-  var rows = {};
-  CHAPTERS.forEach(function (name, ci) {
-    var sec = document.createElement("section"); sec.className = "ch"; sec.dataset.ch = ci + 1;
+  var CH = CFG.chapters.map(function (x) { return x.c; });
+  var CHN = {}; CFG.chapters.forEach(function (x) { CHN[x.c] = x.name; });
+  var byNo = {}; DATA.forEach(function (p) { byNo[p.no] = p; });
+  var total = DATA.length;
+  if (CFG.sticky) document.body.classList.add("sticky");
+
+  var tabs = $("tabs");
+  if (CFG.tabs) {
+    tabs.hidden = false;
+    tabs.innerHTML = "<button data-view=\"0\" aria-pressed=\"true\">全" + U + "</button>" + CH.map(function (c) { return "<button data-view=\"" + c + "\" aria-pressed=\"false\">第" + c + U + "</button>"; }).join("");
+  }
+
+  var root = $("chapters");
+  var rows = {}, secs = {};
+  CH.forEach(function (c) {
+    var sec = document.createElement("section"); sec.className = "ch"; sec.dataset.ch = c; secs[c] = sec;
     var h = document.createElement("h2");
-    h.innerHTML = "<span>第" + (ci + 1) + "章　" + name + "</span><span><span class=\"chscore\" id=\"chscore" + (ci + 1) + "\"></span> <button class=\"chcheck\" data-ch=\"" + (ci + 1) + "\">この章を答え合わせ</button> <button class=\"chreset\" data-ch=\"" + (ci + 1) + "\">章をクリア</button></span>";
+    h.innerHTML = "<span>" + esc(fmt(CFG.secHead, { c: c, name: CHN[c] })) + "</span><span><span class=\"chscore\" id=\"chscore" + c + "\"></span> <button class=\"chcheck\" data-ch=\"" + c + "\">この" + U + "を答え合わせ</button> <button class=\"chreset\" data-ch=\"" + c + "\">" + U + "をクリア</button></span>";
     sec.appendChild(h);
-    DATA.filter(function (p) { return p.ch === ci + 1; }).forEach(function (p) {
-      var row = document.createElement("div"); row.className = "row"; row.id = "q" + p.no;
+    if (CFG.summary) { var sm = document.createElement("div"); sm.className = "sum"; sm.id = "sum" + c; sec.appendChild(sm); }
+    DATA.filter(function (p) { return p.ch === c; }).forEach(function (p) {
+      var row = document.createElement("div"); row.className = "row" + (CFG.timer ? " tmrow" : ""); row.id = "q" + p.no;
       var stars = "★".repeat(p.d) + "☆".repeat(3 - p.d);
+      var aria = fmt(CFG.ariaLabel, p);
       var ch = LABELS.slice(0, p.n).map(function (l) {
-        return "<button data-no=\"" + p.no + "\" data-l=\"" + l + "\" aria-pressed=\"false\" aria-label=\"問" + p.no + " " + l + "\">" + l + "</button>";
+        return "<button data-no=\"" + p.no + "\" data-l=\"" + l + "\" aria-pressed=\"false\" aria-label=\"" + esc(aria) + " " + l + "\">" + l + "</button>";
       }).join("");
-      row.innerHTML = "<div class=\"no\">問" + p.no + "</div><div class=\"ttl\">" + p.title + "<span class=\"d\">" + stars + "</span></div><div class=\"choices\">" + ch + "</div><div class=\"mark\"></div>";
+      var ttl = (p.g ? "<span class=\"d\">" + esc(p.g) + "</span> " : "") + esc(p.title) + "<span class=\"d\">" + stars + "</span>" + (CFG.timer ? "<span class=\"tp\">型：" + esc(p.tip) + "</span>" : "");
+      var tm = CFG.timer ? "<button class=\"tm\" data-tm=\"" + p.no + "\" aria-pressed=\"false\" aria-label=\"" + esc(aria) + " 目安60秒以内で解けた\">60秒以内</button>" : "";
+      row.innerHTML = "<div class=\"no\">" + esc(fmt(CFG.rowLabel, p)) + "</div><div class=\"ttl\">" + ttl + "</div><div class=\"choices\">" + ch + "</div>" + tm + "<div class=\"mark\"></div><div class=\"learn\"></div>";
       sec.appendChild(row);
       rows[p.no] = row;
     });
     root.appendChild(sec);
   });
 
+  // ---- 判定済み：答え合わせの時点の答えと今の答えが同じ問だけ（あとから答えた・変えた問は次の答え合わせまで出さない）
+  function judged(no) { return has(st.j, no) && st.j[no] === (answers[no] || ""); }
+  function anyJudged() { for (var k in st.j) if (has(st.j, k) && byNo[k]) return true; return false; }
+
+  // ---- 表示の絞り込み（章タブ・未回答だけ・間違えた問題だけ）
+  var onlyUnanswered = false;
+  function retrySet() { var s = {}; (st.retry || []).forEach(function (n) { s[n] = 1; }); return s; }
+  function visibleRow(no) { var r = rows[no]; return r && !r.hidden && !r.closest("section").hidden; }
+  function applyView() {
+    var rs = st.retry ? retrySet() : null;
+    CH.forEach(function (c) {
+      var vis = 0;
+      DATA.forEach(function (p) {
+        if (p.ch !== c) return;
+        var show = (!rs || rs[p.no]) && (!onlyUnanswered || !answers[p.no]);
+        rows[p.no].hidden = !show;
+        if (show) vis++;
+      });
+      secs[c].hidden = !(view === 0 || view === c) || (rs && vis === 0);
+    });
+    if (CFG.tabs) tabs.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", (+b.dataset.view === view) ? "true" : "false"); });
+    var nWrong = Object.keys(st.lr).filter(function (k) { return st.lr[k] === 0 && byNo[k]; }).length;
+    var br = $("btnRetry"), bn = $("retryBanner");
+    if (st.retry) {
+      br.disabled = false; br.textContent = "すべての問題を表示"; br.setAttribute("aria-pressed", "true");
+      bn.hidden = false;
+      var jn = 0, jok = 0;
+      st.retry.forEach(function (n) { if (byNo[n] && answers[n] && judged(n)) { jn++; if (answers[n] === byNo[n].a) jok++; } });
+      if (jn) {
+        bn.className = "banner done";
+        bn.textContent = "解き直し：" + jn + "問中" + jok + "問正解" + (jn < st.retry.length ? "（まだ答え合わせしていない問が" + (st.retry.length - jn) + "問）" : "") + "。"
+          + (jok < jn ? "×の問は本の解説で確かめて選び直し、もう一度答え合わせできます。" : "")
+          + "「すべての問題を表示」で全問に戻れます。";
+      } else {
+        bn.className = "banner";
+        bn.textContent = "間違えた" + st.retry.length + "問だけを表示中。解き直したら「全部を答え合わせ」。";
+      }
+    } else {
+      br.disabled = nWrong === 0; br.textContent = "間違えた問題だけ" + (nWrong ? "（" + nWrong + "問）" : ""); br.setAttribute("aria-pressed", "false");
+      bn.hidden = true;
+    }
+    var bf = $("btnFilter");
+    bf.disabled = !!st.retry;
+    bf.setAttribute("aria-pressed", onlyUnanswered ? "true" : "false");
+    bf.textContent = onlyUnanswered ? "すべて表示" : "未回答だけ表示";
+  }
+
   function render() {
     var done = 0;
     DATA.forEach(function (p) {
       var row = rows[p.no], a = answers[p.no];
       row.querySelectorAll(".choices button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.l === a ? "true" : "false"); });
+      if (CFG.timer) row.querySelector(".tm").setAttribute("aria-pressed", times[p.no] ? "true" : "false");
       row.classList.toggle("answered", !!a);
       if (a) done++;
     });
-    document.getElementById("done").textContent = done;
-    document.getElementById("fill").style.width = (done / DATA.length * 100) + "%";
-    if (document.body.classList.contains("checked")) check(true, null, true);
+    $("done").textContent = done;
+    $("fill").style.width = (done / total * 100) + "%";
+    paint();
+    applyView();
+    renderRounds();
   }
 
-  function check(silent, onlyCh, keep) {
-    if (keep) { } else if (onlyCh) { checkedChapters[onlyCh] = true; } else { CHAPTERS.forEach(function (_, i) { checkedChapters[i + 1] = true; }); }
-    var ok = 0, chOk = {}, chN = {};
+  function extra(p) {
+    if (CFG.markExtra === "back") return "　戻る章：" + p.back;
+    if (CFG.markExtra === "check_expl") return "　解説で確認してください";
+    if (CFG.markExtra === "tip_back") return "　型：" + p.tip + "　戻る章：" + p.back;
+    return "";
+  }
+  function learnHtml(p, a) {
+    var h = "";
+    var note = p.x && p.x[a];
+    if (note) h += "<p class=\"lh\">あなたが選んだ <b>" + a + "</b> は、なぜ違う？</p><p class=\"lt\">" + rich(note) + "</p>";
+    if (p.k) h += "<p class=\"lh\">正解 <b>" + p.a + "</b> の要点</p><p class=\"lt\">" + pointHtml(p.k) + "</p>";
+    h += "<p class=\"ref\">くわしい解説は本の " + esc(p.r) + (p.pg ? "（紙の本は p." + p.pg + "）" : "");
+    // Kindle 版に「解説へ飛ぶ表」がある巻（CFG.jump）は、Kindle での開き方を添える
+    if (CFG.jump && p.j) h += "<span class=\"kd\">Kindle：目次 →「解説へ飛ぶ表」→ <b>" + esc(p.j) + "</b></span>";
+    h += "</p>";
+    return h;
+  }
+
+  // ---- 判定済みの問の ○×・学びの欄・正解の印、章ごとの点数、上の点数を描く（判定は st.j だけを見る）
+  var anyJudgedCache = false;
+  function paint() {
+    anyJudgedCache = anyJudged();
+    var tot = { n: 0, ok: 0, pend: 0 }, chs = {};
+    CH.forEach(function (c) { chs[c] = { judged: false, n: 0, ok: 0, t: 0, all: 0 }; });
     DATA.forEach(function (p) {
-      var row = rows[p.no], a = answers[p.no], m = row.querySelector(".mark");
-      row.classList.remove("ok", "ng", "none");
-      if (!checkedChapters[p.ch]) { return; }
-      chN[p.ch] = (chN[p.ch] || 0) + 1; chOk[p.ch] = chOk[p.ch] || 0;
-      if (!a) { row.classList.add("none"); m.textContent = "未回答"; }
-      else if (a === p.a) { row.classList.add("ok"); m.textContent = "○ 正解"; ok++; chOk[p.ch]++; }
-      else { row.classList.add("ng"); m.textContent = "× 正解は " + p.a + "（あなたの答え：" + a + "）"; }
+      var row = rows[p.no], a = answers[p.no] || "", m = row.querySelector(".mark"), L = row.querySelector(".learn"), cs = chs[p.ch];
+      var cls = "", mt = "", lh = "";
+      cs.all++;
+      if (judged(p.no)) {
+        cs.judged = true;
+        if (!a) { cls = "none"; mt = "未回答" + extra(p); }
+        else {
+          cs.n++; tot.n++;
+          if (CFG.timer && times[p.no]) cs.t++;
+          if (a === p.a) { cls = "ok"; mt = "○ 正解"; cs.ok++; tot.ok++; }
+          else { cls = "ng"; mt = "× 正解は " + p.a + "（あなたの答え：" + a + "）" + extra(p); lh = learnHtml(p, a); }
+        }
+      } else if (a && anyJudgedCache) { tot.pend++; }
+      row.classList.toggle("ok", cls === "ok"); row.classList.toggle("ng", cls === "ng"); row.classList.toggle("none", cls === "none");
+      if (m.textContent !== mt) m.textContent = mt;
+      if (L.dataset.h !== lh) { L.innerHTML = lh; L.dataset.h = lh; }
+      row.querySelectorAll(".choices button").forEach(function (b) { b.classList.toggle("right", (cls === "ok" || cls === "ng") && b.dataset.l === p.a); });
     });
-    var checkedN = 0;
-    CHAPTERS.forEach(function (_, i) { var el = document.getElementById("chscore" + (i + 1)); if (checkedChapters[i + 1]) { el.textContent = chOk[i + 1] + "/" + chN[i + 1] + " 正解"; checkedN += chN[i + 1]; } else { el.textContent = ""; } });
-    var s = document.getElementById("score"); s.textContent = "正解 " + ok + "/" + checkedN; s.classList.remove("hidden-score");
-    document.body.classList.add("checked");
-    document.getElementById("btnHide").hidden = false;
-    if (!silent) window.scrollTo({ top: 0 });
-  }
-  function hide() {
-    checkedChapters = {};
-    document.body.classList.remove("checked");
-    document.getElementById("score").classList.add("hidden-score");
-    document.getElementById("btnHide").hidden = true;
-    CHAPTERS.forEach(function (_, i) { document.getElementById("chscore" + (i + 1)).textContent = ""; });
+    CH.forEach(function (c) {
+      var el = $("chscore" + c), cs = chs[c];
+      el.textContent = !cs.judged ? "" : "答えた" + cs.n + "問中" + cs.ok + "問正解（全" + cs.all + "問）" + (CFG.timer ? "　60秒以内 " + cs.t + "/" + cs.all : "");
+      summary(c, cs.judged);
+    });
+    var s = $("score");
+    if (anyJudgedCache) {
+      s.innerHTML = "答えた" + tot.n + "問中" + tot.ok + "問正解（全" + total + "問）" + (tot.pend ? " <span class=\"pend\">あとから答えた" + tot.pend + "問は次の答え合わせで判定</span>" : "");
+      s.classList.remove("hidden-score");
+    } else { s.textContent = ""; s.classList.add("hidden-score"); }
+    document.body.classList.toggle("checked", anyJudgedCache);
+    $("btnHide").hidden = !anyJudgedCache;
   }
 
+  // ---- 答え合わせ：その時点の答えを判定済みとして覚える。そのあと最初の×の問へ移る（#q で戻った問があればその問）
+  var lastJump = 0;
+  function check(onlyCh) {
+    DATA.forEach(function (p) {
+      if (onlyCh && p.ch !== onlyCh) return;
+      var a = answers[p.no] || "";
+      st.j[p.no] = a;
+      st.lr[p.no] = !a ? -1 : (a === p.a ? 1 : 0);
+    });
+    save();
+    render();
+    var target = null;
+    if (lastJump && byNo[lastJump] && (!onlyCh || byNo[lastJump].ch === onlyCh) && visibleRow(lastJump)) target = lastJump;
+    if (!target) {
+      var first = DATA.filter(function (p) { return (!onlyCh || p.ch === onlyCh) && rows[p.no].classList.contains("ng") && visibleRow(p.no); })[0];
+      if (first) target = first.no;
+    }
+    if (target) { scrollToRow(target, target === lastJump); lastJump = 0; }
+    else if (onlyCh) secs[onlyCh].scrollIntoView({ block: "start" });
+    else window.scrollTo({ top: 0 });
+  }
+
+  function summary(c, on) {
+    if (!CFG.summary) return;
+    var el = $("sum" + c);
+    if (!on) { if (el.innerHTML) el.innerHTML = ""; return; }
+    // 判定済みの答えだけで数える（あとから答えた問は、次の答え合わせまで正解に数えない）
+    function good(p) { return judged(p.no) && answers[p.no] === p.a; }
+    var h = "";
+    if (CFG.summary === "groups") {
+      var G = {}, GN = {}, back = {}, order = CFG.groupOrder ? CFG.groupOrder.slice() : [];
+      DATA.forEach(function (p) { if (p.ch === c && order.indexOf(p.g) < 0) order.push(p.g); });
+      DATA.forEach(function (p) {
+        if (p.ch !== c) return;
+        GN[p.g] = (GN[p.g] || 0) + 1; G[p.g] = G[p.g] || 0;
+        if (good(p)) G[p.g]++;
+        else back[p.back] = (back[p.back] || 0) + 1;
+      });
+      h = "<b>分野別の正答数</b>　" + order.filter(function (g) { return GN[g]; }).map(function (g) { return esc(g) + " " + (G[g] || 0) + "/" + GN[g]; }).join("　");
+      var keys = Object.keys(back).sort();
+      if (keys.length) h += "<br><b>復習に戻る章</b>（間違い・未回答・未判定の問の戻る先）<ul>" + keys.map(function (k) { return "<li>" + esc(k) + "（" + back[k] + "問）</li>"; }).join("") + "</ul>";
+      else h += "<br>全問正解です。";
+    } else if (CFG.summary === "badlist") {
+      var bad = [];
+      DATA.forEach(function (p) { if (p.ch === c && !good(p)) bad.push(p.q); });
+      h = bad.length ? "<b>解説で確認する問</b>（間違い・未回答・未判定）：問" + bad.join("，問") : "全問正解です。";
+    } else if (CFG.summary === "types") {
+      var T = [], TI = {}, bk = {}, fastOk = 0, n = 0;
+      DATA.forEach(function (p) {
+        if (p.ch !== c) return;
+        if (!(p.tip in TI)) { TI[p.tip] = { n: 0, ok: 0, t: 0, tok: 0 }; T.push(p.tip); }
+        var r = TI[p.tip]; r.n++; n++;
+        var g = good(p);
+        if (g) r.ok++;
+        if (times[p.no]) r.t++;
+        if (g && times[p.no]) { r.tok++; fastOk++; }
+        if (!g) bk[p.back] = (bk[p.back] || 0) + 1;
+      });
+      h = "<b>型ごとの結果</b>（正解／60秒以内に解けた／正解かつ60秒以内）<table><tr><th class=\"l\">型</th><th>問数</th><th>正解</th><th>60秒以内</th><th>正解かつ60秒以内</th></tr>"
+        + T.map(function (t) { var r = TI[t]; return "<tr><td class=\"l\">" + esc(t) + "</td><td>" + r.n + "</td><td>" + r.ok + "</td><td>" + r.t + "</td><td>" + r.tok + "</td></tr>"; }).join("")
+        + "</table>";
+      var weak = T.filter(function (t) { return TI[t].tok < TI[t].n; });
+      h += "<br><b>この章の「正解かつ60秒以内」</b>　" + fastOk + "/" + n;
+      if (weak.length) h += "<br><b>練習し直す型</b>（正解かつ60秒以内になっていない型）：" + weak.map(esc).join("、");
+      var ks = Object.keys(bk).sort();
+      if (ks.length) h += "<br><b>復習に戻る章</b>（間違い・未回答・未判定の問の戻る先）<ul>" + ks.map(function (k) { return "<li>" + esc(k) + "（" + bk[k] + "問）</li>"; }).join("") + "</ul>";
+      else h += "<br>全問正解です。";
+    }
+    if (el.innerHTML !== h) el.innerHTML = h;
+  }
+
+  // 結果を隠す：判定済みの印を消す（「間違えた問題だけ」に使う前回の結果は残す）
+  function hide() { st.j = {}; save(); render(); }
+
+  // ---- 周回の記録
+  function today() { var d = new Date(); return d.getFullYear() + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + ("0" + d.getDate()).slice(-2); }
+  function tally() {
+    var r = { ok: 0, n: total, ans: 0, t: 0, ch: [] }, cm = {};
+    CH.forEach(function (c) { cm[c] = [c, 0, 0, 0]; r.ch.push(cm[c]); });   // [章・回, 正解, 問数, 答えた数]
+    DATA.forEach(function (p) {
+      var a = answers[p.no]; cm[p.ch][2]++;
+      if (a) { r.ans++; cm[p.ch][3]++; }
+      if (a === p.a) { r.ok++; cm[p.ch][1]++; }
+      if (CFG.timer && times[p.no]) r.t++;
+    });
+    if (!CFG.timer) delete r.t;
+    return r;
+  }
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  function chCell(r, c) {
+    var x = (r.ch || []).filter(function (y) { return y[0] === c; })[0];
+    if (!x) return "－";
+    if (x[3] === 0) return "<span class=\"sm\">－</span>";
+    return "<b>" + x[1] + "</b>/" + x[2] + (x[3] !== undefined && x[3] < x[2] ? "<br><span class=\"sm\">答えた" + x[3] + "</span>" : "");
+  }
+  function ansNote(r) { return r.ans !== undefined && r.ans < r.n ? "答えた" + r.ans + "問" : ""; }
+  function renderRounds() {
+    var R = st.rounds, cur = tally(), h = "", k = R.length;
+    var last = R[k - 1];
+    $("roundsSum").textContent = k ? "第" + (k + 1) + "周・前回 " + last.ok + "/" + last.n + (ansNote(last) ? "（" + ansNote(last) + "）" : "") : "まだ記録なし（第1周：回答 " + cur.ans + "/" + total + "）";
+    if (k && U === "回") {
+      // 回の巻：回ごとの点数を最初から表で見せる（1回分だけ解いた周も、その回の点数で比べられる）
+      h += "<div class=\"scroll\"><table class=\"mx\"><tr><th class=\"l\">周</th><th>日付</th>" + CH.map(function (c) { return "<th>第" + c + U + "</th>"; }).join("") + "<th>計</th></tr>";
+      R.forEach(function (r, i) {
+        h += "<tr><td class=\"l\">第" + (i + 1) + "周</td><td>" + esc(String(r.d).slice(5)) + "</td>" + CH.map(function (c) { return "<td>" + chCell(r, c) + "</td>"; }).join("")
+          + "<td><b>" + r.ok + "</b>/" + r.n + (ansNote(r) ? "<br><span class=\"sm\">" + ansNote(r) + "</span>" : "") + "</td></tr>";
+      });
+      h += "<tr class=\"now\"><td class=\"l\">第" + (k + 1) + "周</td><td colspan=\"" + (CH.length + 2) + "\" style=\"text-align:left\">途中（回答 " + cur.ans + "/" + total + "）</td></tr></table></div>";
+      h += "<p class=\"hint\">「－」はその周に答えなかった" + U + "です。</p>";
+    } else if (k) {
+      h += "<table><tr><th>周</th><th>日付</th><th>正解</th></tr>";
+      R.forEach(function (r, i) {
+        var p = R[i - 1];
+        var comparable = i && r.ans === r.n && p.ans === p.n;   // 両方とも全問に答えた周どうしだけ増減を出す
+        var diff = comparable ? r.ok - p.ok : null;
+        var dd = diff === null ? "" : (diff > 0 ? " <span class=\"up\">+" + diff + "</span>" : diff < 0 ? " <span class=\"down\">" + diff + "</span>" : " <span class=\"up\">±0</span>");
+        h += "<tr><td class=\"n\">第" + (i + 1) + "周</td><td class=\"n\">" + esc(r.d) + "</td><td class=\"n\"><b>" + r.ok + "</b>/" + r.n + "（" + pct(r.ok, r.n) + "%）" + dd
+          + (ansNote(r) ? "<br><span class=\"sm\">" + ansNote(r) + "（正解率は答えた問の " + pct(r.ok, r.ans) + "%）</span>" : "")
+          + (r.t !== undefined ? "<br><span class=\"sm\">60秒以内 " + r.t + "</span>" : "") + "<div class=\"bar\"><i style=\"width:" + pct(r.ok, r.n) + "%\"></i></div></td></tr>";
+      });
+      h += "<tr class=\"now\"><td class=\"n\">第" + (k + 1) + "周</td><td class=\"n\">解いている途中</td><td class=\"n\">回答 " + cur.ans + "/" + total + "</td></tr></table>";
+      h += "<details><summary>" + U + "ごとの正解数を見る</summary><div class=\"scroll\"><table><tr><th class=\"l\">" + U + "</th>" + R.map(function (r, i) { return "<th>第" + (i + 1) + "周</th>"; }).join("") + "</tr>";
+      CH.forEach(function (c) {
+        h += "<tr><td class=\"l\">" + esc(fmt(CFG.secHead, { c: c, name: CHN[c] })) + "</td>" + R.map(function (r) { return "<td>" + chCell(r, c) + "</td>"; }).join("") + "</tr>";
+      });
+      h += "</table></div></details>";
+    } else {
+      h = "<p class=\"hint\" style=\"margin:0\">まだ記録はありません（いま第1周：回答 " + cur.ans + "/" + total + "）。</p>";
+    }
+    var rb = $("roundsBody");
+    if (rb.dataset.h !== h) {
+      var op = Array.prototype.map.call(rb.querySelectorAll("details"), function (d) { return d.open; });
+      rb.innerHTML = h; rb.dataset.h = h;
+      Array.prototype.forEach.call(rb.querySelectorAll("details"), function (d, i) { if (op[i]) d.open = true; });
+    }
+  }
+  $("btnNext").addEventListener("click", function () {
+    var r = tally();
+    if (!r.ans) { $("roundsMsg").textContent = "まだ答えが入っていません。"; return; }
+    var k = st.rounds.length + 1;
+    if (!confirm("今の答え（答えた" + r.ans + "問中" + r.ok + "問正解・全" + r.n + "問）を第" + k + "周の記録（" + today() + "）に残し、" + total + "問の答え" + (CFG.timer ? "と60秒の記録" : "") + "をすべて空にします。よろしいですか？")) return;
+    r.d = today();
+    st.rounds.push(r);
+    answers = {}; if (CFG.timer) times = {};
+    st.lr = {}; st.j = {}; st.retry = null; onlyUnanswered = false;
+    save(); render();
+    $("roundsMsg").textContent = "第" + k + "周を記録しました。第" + (k + 1) + "周を始めましょう。";
+    $("rounds").open = true;
+    $("rounds").scrollIntoView({ block: "start" });
+  });
+
+  // ---- 操作
+  var toastTimer = null;
+  function toast(t) { var el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 6000); }
+  if (CFG.tabs) tabs.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    view = +b.dataset.view; applyView();
+  });
   root.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.no) {
       var no = b.dataset.no;
       answers[no] = (answers[no] === b.dataset.l) ? undefined : b.dataset.l;
       if (!answers[no]) delete answers[no];
+      delete st.j[no];   // 答えを変えた問は判定を外す（次の答え合わせで判定）
+      save(); render();
+    } else if (b.dataset.tm) {
+      var k = b.dataset.tm;
+      if (times[k]) delete times[k]; else times[k] = 1;
       save(); render();
     } else if (b.classList.contains("chcheck")) {
-      check(true, +b.dataset.ch);
-      b.closest("section").scrollIntoView({ block: "start" });
+      check(+b.dataset.ch);
     } else if (b.classList.contains("chreset")) {
       var c = +b.dataset.ch;
-      if (!confirm("第" + c + "章の答えをすべて消します。よろしいですか？")) return;
-      DATA.forEach(function (p) { if (p.ch === c) delete answers[p.no]; });
+      if (!confirm("第" + c + U + "の答え" + (CFG.timer ? "と60秒の記録" : "") + "をすべて消します。よろしいですか？")) return;
+      DATA.forEach(function (p) { if (p.ch === c) { delete answers[p.no]; delete times[p.no]; delete st.lr[p.no]; delete st.j[p.no]; } });
       save(); render();
     }
   });
-  document.getElementById("btnCheck").addEventListener("click", function () { check(false); });
-  document.getElementById("btnHide").addEventListener("click", hide);
-  document.getElementById("btnFilter").addEventListener("click", function () {
-    var on = document.body.classList.toggle("only-unanswered");
-    this.setAttribute("aria-pressed", on ? "true" : "false");
-    this.textContent = on ? "すべて表示" : "未回答だけ表示";
+  $("btnCheck").addEventListener("click", function () { check(0); });
+  $("btnHide").addEventListener("click", function () { hide(); });
+  $("btnFilter").addEventListener("click", function () { onlyUnanswered = !onlyUnanswered; applyView(); });
+  $("btnRetry").addEventListener("click", function () {
+    if (st.retry) { st.retry = null; save(); applyView(); window.scrollTo({ top: 0 }); return; }
+    var list = DATA.filter(function (p) { return st.lr[p.no] === 0; }).map(function (p) { return p.no; });
+    if (!list.length) return;
+    if (!confirm("前回の答え合わせで間違えた" + list.length + "問の答えを空にして、その問だけを表示します。正解した問の答えはそのまま残ります。よろしいですか？")) return;
+    list.forEach(function (n) { delete answers[n]; delete st.j[n]; });
+    st.retry = list; onlyUnanswered = false;
+    save(); render();
+    window.scrollTo({ top: 0 });
   });
-  document.getElementById("btnReset").addEventListener("click", function () {
-    if (!confirm("100問すべての答えを消します。よろしいですか？")) return;
-    answers = {}; save(); hide(); render();
+  $("btnReset").addEventListener("click", function () {
+    if (!confirm(total + "問すべての答え" + (CFG.timer ? "と60秒の記録" : "") + "を消します。周回の記録（" + st.rounds.length + "周分）と前回の答え合わせの結果も消えます。よろしいですか？")) return;
+    answers = {}; times = {}; st = { lr: {}, retry: null, rounds: [], j: {} }; onlyUnanswered = false;
+    save(); render();
   });
-  document.getElementById("total").textContent = DATA.length;
+
+  // ---- 本の解説からの戻り（URL の #q<問番号> でその問へスクロールして少し目立たせる）
+  function headerOffset() {
+    var hb = document.querySelector("header.bar"), off = 8;
+    if (hb && getComputedStyle(hb).position === "sticky") off += hb.getBoundingClientRect().height;
+    return off;
+  }
+  var jumpTimer = null;
+  function scrollToRow(no, flash) {
+    var row = rows[no];
+    window.scrollTo(0, Math.max(0, row.getBoundingClientRect().top + window.scrollY - headerOffset()));
+    if (flash) {
+      Array.prototype.forEach.call(document.querySelectorAll(".row.jumped"), function (r) { r.classList.remove("jumped"); });
+      row.classList.add("jumped");
+      clearTimeout(jumpTimer);
+      jumpTimer = setTimeout(function () { row.classList.remove("jumped"); }, 6000);
+    }
+  }
+  function jumpTo(no, flash) {
+    var row = rows[no];
+    if (!row) return false;
+    var changed = false, said = [];
+    if (st.retry && st.retry.indexOf(no) < 0) { st.retry = null; save(); changed = true; said.push("解き直しを終えて、全問の表示に戻しました"); }   // 解き直し中で隠れている問なら全問表示に戻す
+    if (onlyUnanswered && answers[no]) { onlyUnanswered = false; changed = true; said.push("「未回答だけ表示」を解除しました"); }
+    if (CFG.tabs && view !== 0 && view !== byNo[no].ch) { view = byNo[no].ch; changed = true; }
+    if (changed) applyView();
+    if (said.length && flash) toast(said.join("。") + "（問" + (byNo[no].q || no) + "を出すため）。");
+    scrollToRow(no, flash);
+    lastJump = no;
+    return true;
+  }
+  function hashNo(h) { var m = /^#q(\d+)$/.exec(h || ""); return m ? +m[1] : 0; }
+  // 合わせ終えたら URL から #q.. を外す（同じ「この問へ戻る」をもう一度開いたときも hashchange が起きて、その問へ移るように）
+  function dropHash() { try { if (location.hash && history.replaceState) history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+  var pendingNo = 0;
+  function onHash(flash) {
+    var no = hashNo(location.hash);
+    if (!no || !rows[no]) return;
+    jumpTo(no, flash);
+    pendingNo = no;
+    dropHash();
+  }
+  window.addEventListener("hashchange", function () { onHash(true); });
+  // 戻る・進むでページが復元されたとき（hashchange が来ない）も合わせ直す
+  window.addEventListener("pageshow", function (e) { if (e.persisted && hashNo(location.hash)) onHash(true); });
+  $("total").textContent = total;
   render();
+  if (hashNo(location.hash) && rows[hashNo(location.hash)]) {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    onHash(true);
+    // 文字（Web フォント）の読み込みで位置がずれるので、読み込み後にもう一度合わせる
+    var realign = function () { if (pendingNo) scrollToRow(pendingNo, false); };
+    window.addEventListener("load", realign);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(realign);
+    setTimeout(function () { pendingNo = 0; }, 4000);
+  }
 })();
 </script>
-
 </body>
 </html>
