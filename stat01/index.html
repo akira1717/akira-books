@@ -22,179 +22,603 @@
     --ng: #c0392b;
     --ok-bg: #e4f3ea;
     --ng-bg: #fae3e0;
+    --learn-bg: #fffaf0;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --paper: #14181f; --surface: #1d2330; --line: #323a4a; --ink: #e6e9ef; --muted: #98a1b3;
       --accent: #6f9bd6; --accent-ink: #0f1520; --pick: #ffc400; --pick-ink: #1f2430;
-      --ok: #6fcf97; --ng: #ef8a7c; --ok-bg: #1d3a2a; --ng-bg: #472521;
+      --ok: #6fcf97; --ng: #ef8a7c; --ok-bg: #1d3a2a; --ng-bg: #472521; --learn-bg: #1f2533;
     }
   }
   :root[data-theme="dark"] {
     --paper: #14181f; --surface: #1d2330; --line: #323a4a; --ink: #e6e9ef; --muted: #98a1b3;
     --accent: #6f9bd6; --accent-ink: #0f1520; --pick: #ffc400; --pick-ink: #1f2430;
-    --ok: #6fcf97; --ng: #ef8a7c; --ok-bg: #1d3a2a; --ng-bg: #472521;
+    --ok: #6fcf97; --ng: #ef8a7c; --ok-bg: #1d3a2a; --ng-bg: #472521; --learn-bg: #1f2533;
   }
-  body { background: var(--paper); color: var(--ink); font-family: "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", sans-serif; font-size: 15px; line-height: 1.5; }
-  .wrap { max-width: 760px; margin: 0 auto; padding-inline: 16px; padding-block: 0 48px; }
-  header.bar { position: sticky; top: env(safe-area-inset-top, 0px); background: var(--paper); border-bottom: 1px solid var(--line); z-index: 5; padding-block: 10px 8px; }
+  body { background: var(--paper); color: var(--ink); font-family: "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", sans-serif; font-size: 16px; line-height: 1.55; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 760px; margin: 0 auto; padding-inline: 14px; padding-block: 0 48px; }
+  header.bar { background: var(--paper); border-bottom: 1px solid var(--line); z-index: 5; padding-block: 10px 8px; }
+  @media (min-width: 600px) { body.sticky header.bar { position: sticky; top: env(safe-area-inset-top, 0px); } }
   header h1 { font-size: 1.05rem; margin: 0 0 2px; font-weight: 700; text-wrap: balance; }
-  header .sub { font-size: 0.8rem; color: var(--muted); margin: 0 0 8px; }
-  .prog { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+  header .sub { font-size: 0.82rem; color: var(--muted); margin: 0 0 6px; }
+  header .sub summary { cursor: pointer; list-style: none; color: var(--ink); font-size: 0.86rem; }
+  header .sub summary::-webkit-details-marker { display: none; }
+  header .sub summary .more { color: var(--accent); font-size: 0.8rem; margin-left: 4px; white-space: nowrap; text-decoration: underline; }
+  header .sub[open] summary .more { display: none; }
+  header .sub p { margin: 4px 0 0; }
+  .prog { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
   .prog .track { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
   .prog .fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 6px 12px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 8px 12px; min-height: 40px; touch-action: manipulation; }
+  button:disabled { opacity: .45; cursor: default; }
   button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
   button.danger { color: var(--ng); }
-  .score { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .score { font-weight: 700; font-variant-numeric: tabular-nums; margin: 6px 0 0; font-size: 0.95rem; }
+  .score .pend { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
   .score.hidden-score { display: none; }
+  .banner { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: var(--ng-bg); color: var(--ink); font-size: 0.88rem; }
+  .banner.done { background: var(--ok-bg); }
   section.ch { margin-top: 22px; }
-  section.ch h2 { font-size: 0.95rem; margin: 0 0 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
-  section.ch h2 .chscore { font-size: 0.8rem; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
-  .row { display: grid; grid-template-columns: 3.2em 1fr auto; gap: 6px 10px; align-items: center; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  section.ch h2 { font-size: 0.98rem; margin: 0 0 6px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 8px; border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
+  section.ch h2 .chscore { font-size: 0.85rem; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+  section.ch h2 button { font-size: 0.85rem; padding: 6px 10px; min-height: 36px; }
+  .row { display: grid; grid-template-columns: 3.4em 1fr auto; gap: 6px 10px; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+  .row.tmrow { grid-template-columns: 3.4em 1fr auto auto; }
   .row .no { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .row .ttl { font-size: 0.88rem; color: var(--ink); }
-  .row .ttl .d { color: var(--muted); font-size: 0.75rem; margin-left: 4px; letter-spacing: 0.05em; }
-  .row .choices { display: flex; gap: 4px; }
-  .row .choices button { width: 2.2em; padding: 4px 0; text-align: center; }
+  .row .ttl { font-size: 0.92rem; color: var(--ink); }
+  .row .ttl .d { color: var(--muted); font-size: 0.78rem; margin-left: 4px; letter-spacing: 0.05em; }
+  .row .ttl .tp { display: block; color: var(--muted); font-size: 0.8rem; }
+  .row .choices { display: flex; flex-wrap: wrap; gap: 6px; }
+  .row .choices button { min-width: 2.75em; min-height: 44px; padding: 4px 0; text-align: center; font-size: 1.02rem; }
   .row .choices button[aria-pressed="true"] { background: var(--pick); color: var(--pick-ink); border-color: var(--pick); font-weight: 700; }
-  .row .mark { grid-column: 1 / -1; font-size: 0.85rem; padding: 2px 6px; border-radius: 4px; display: none; }
-  body.checked .row.ok .mark { display: block; background: var(--ok-bg); color: var(--ok); }
-  body.checked .row.ng .mark { display: block; background: var(--ng-bg); color: var(--ng); }
-  body.checked .row.none .mark { display: block; color: var(--muted); }
-  body.only-unanswered .row.answered { display: none; }
-  .note { font-size: 0.8rem; color: var(--muted); margin-top: 18px; }
+  /* 判定済みの問：正解の選択肢に緑の枠（選んだ答えの黄色とは別の印） */
+  .row.ok .choices button.right, .row.ng .choices button.right { box-shadow: 0 0 0 3px var(--ok); border-color: var(--ok); font-weight: 700; }
+  .row .tm { font-size: 0.85rem; padding: 6px 10px; white-space: nowrap; }
+  .row .tm[aria-pressed="true"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); font-weight: 700; }
+  .row .mark { grid-column: 1 / -1; font-size: 0.9rem; padding: 4px 8px; border-radius: 6px; display: none; }
+  .row.ok .mark { display: block; background: var(--ok-bg); color: var(--ok); }
+  .row.ng .mark { display: block; background: var(--ng-bg); color: var(--ng); font-weight: 700; }
+  .row.none .mark { display: block; color: var(--muted); }
+  .row .learn { grid-column: 1 / -1; display: none; background: var(--learn-bg); border: 1px solid var(--line); border-left: 4px solid var(--ng); border-radius: 6px; padding: 8px 12px; font-size: 0.95rem; }
+  .row.ng .learn { display: block; }
+  .row.jumped { background: var(--learn-bg); box-shadow: inset 0 0 0 3px var(--accent); border-radius: 6px; transition: background 0.6s, box-shadow 0.6s; }
+  .learn .ref .kd { display: block; margin-top: 2px; color: var(--ink); }
+  .learn .lh { margin: 6px 0 2px; font-weight: 700; font-size: 0.88rem; color: var(--muted); }
+  .learn .lh:first-child { margin-top: 0; }
+  .learn .lh b { color: var(--ink); font-size: 1rem; }
+  .learn .lt { margin: 0; }
+  .learn .kh { display: inline-block; font-size: 0.76rem; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-right: 6px; vertical-align: 1px; }
+  .learn sup { font-size: 0.72em; line-height: 0; }
+  .learn .ref { margin: 8px 0 0; font-size: 0.88rem; color: var(--muted); }
+  .sum { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 8px 0; font-size: 0.9rem; }
+  .sum:empty { display: none; }
+  .sum ul { margin: 4px 0 0; padding-left: 1.2em; }
+  .sum table { border-collapse: collapse; margin-top: 4px; font-size: 0.84rem; width: 100%; }
+  .sum th, .sum td { border: 1px solid var(--line); padding: 2px 6px; text-align: center; font-variant-numeric: tabular-nums; }
+  .sum td.l, .sum th.l { text-align: left; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  .rounds { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
+  .rounds > summary { cursor: pointer; font-size: 0.92rem; padding: 4px 0; }
+  .rounds > summary .rt { font-weight: 700; }
+  .rounds > summary .rs { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  .rounds .hint { font-size: 0.82rem; color: var(--muted); margin: 4px 0 8px; }
+  .rounds table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .rounds th, .rounds td { border-bottom: 1px solid var(--line); padding: 5px 4px; text-align: left; vertical-align: middle; }
+  .rounds th { font-size: 0.8rem; color: var(--muted); font-weight: 400; }
+  .rounds td.n { white-space: nowrap; }
+  .rounds .sm { font-size: 0.8rem; color: var(--muted); }
+  .rounds .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 3px; max-width: 220px; }
+  .rounds .bar i { display: block; height: 100%; background: var(--accent); }
+  .rounds .up { color: var(--ok); font-size: 0.82rem; }
+  .rounds .down { color: var(--ng); font-size: 0.82rem; }
+  .rounds .now td { color: var(--muted); }
+  .rounds .scroll { overflow-x: auto; }
+  .rounds table.mx td, .rounds table.mx th { text-align: center; white-space: nowrap; }
+  .rounds table.mx td.l, .rounds table.mx th.l { text-align: left; }
+  .rounds details { margin-top: 6px; font-size: 0.86rem; }
+  .rounds details table { font-size: 0.82rem; }
+  .rounds details td, .rounds details th { text-align: center; white-space: nowrap; }
+  .rounds details td.l, .rounds details th.l { text-align: left; white-space: normal; }
+  .rounds .ra { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; align-items: center; }
+  .rounds .msg { font-size: 0.85rem; color: var(--ok); }
+  .note { font-size: 0.82rem; color: var(--muted); margin-top: 18px; }
+  .toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: min(92vw, 560px); background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; z-index: 20; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
   @media (max-width: 480px) {
-    .row { grid-template-columns: 3em 1fr; }
+    .row, .row.tmrow { grid-template-columns: 3.1em 1fr; }
     .row .choices { grid-column: 1 / -1; }
+    .row .tm { grid-column: 1 / -1; justify-self: start; }
+    .row .choices button { flex: 1 1 0; max-width: 4.2em; }
+    .actions { gap: 6px; }
+    .actions button { padding: 6px 10px; font-size: 0.9rem; }
+    .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+    .tabs button { flex: 0 0 auto; padding: 6px 10px; font-size: 0.88rem; }
   }
   @media (prefers-reduced-motion: reduce) { .prog .fill { transition: none; } }
 </style>
 </head>
 <body>
 
-
 <div class="wrap">
   <header class="bar">
     <h1>統計検定2級 計算ドリル①「記述統計と確率分布」 解答用紙</h1>
-    <p class="sub">本を読みながら答えをここに仮置きし、章ごと・全体でまとめて答え合わせできます。未回答の問題の正解は表示しません。記録はこの端末のブラウザにだけ保存されます。</p>
-    <div class="prog"><span id="done">0</span>/<span id="total">100</span><div class="track"><div class="fill" id="fill"></div></div><span class="score hidden-score" id="score"></span></div>
+    <details class="sub"><summary>本を読みながら答えをここに仮置きし、章ごと・全体でまとめて答え合わせできます。<span class="more">使い方</span></summary><p>未回答の問題の正解は表示しません。記録はこの端末のブラウザにだけ保存されます。答え合わせで間違えた問には、選んだ答えがなぜ違うかと正解の要点が出ます。答え合わせのあとに答えた問・答えを変えた問は、次の答え合わせまで○×を出しません。</p></details>
+    <div class="prog"><span id="done">0</span>/<span id="total">0</span><div class="track"><div class="fill" id="fill"></div></div></div>
+    <p class="score hidden-score" id="score" role="status"></p>
     <div class="actions">
       <button class="primary" id="btnCheck">全部を答え合わせ</button>
       <button id="btnHide" hidden>結果を隠す</button>
       <button id="btnFilter" aria-pressed="false">未回答だけ表示</button>
+      <button id="btnRetry" aria-pressed="false" disabled>間違えた問題だけ</button>
       <button class="danger" id="btnReset">すべてクリア</button>
     </div>
+    <div class="tabs" id="tabs" role="group" aria-label="章を選ぶ" hidden></div>
+    <div class="banner" id="retryBanner" role="status" hidden></div>
   </header>
+  <details class="rounds" id="rounds">
+    <summary><span class="rt">周回の記録</span>　<span class="rs" id="roundsSum"></span></summary>
+    <p class="hint">1周解き終えたら「次の周を始める」を押すと、今の正解数・答えた数と日付を記録してから答えを空にします。周ごとの正解数が並ぶので、伸びが見えます。</p>
+    <div id="roundsBody"></div>
+    <div class="ra"><button id="btnNext">次の周を始める</button><span class="msg" id="roundsMsg" role="status"></span></div>
+  </details>
   <div id="chapters"></div>
-  <p class="note">選択肢のボタンをもう一度押すと選択を取り消せます。章の見出し横の「章をクリア」でその章だけやり直せます。著者 akira books（<a href="https://x.com/akira__books">X @akira__books</a>）</p>
+  <p class="note">選択肢のボタンをもう一度押すと選択を取り消せます。章の見出し横の「章をクリア」でその章だけやり直せます。「間違えた問題だけ」で、前回の答え合わせで間違えた問だけを空にして解き直せます。「次の周を始める」で、周ごとの正解数と日付が記録に残ります。著者 akira books（<a href="https://x.com/akira__books">X @akira__books</a>）</p>
 </div>
+<div class="toast" id="toast" role="status" hidden></div>
 
 <script>
 (function () {
-  var DATA = [{"no": 1, "ch": 1, "title": "コンビニのお茶の販売本数の平均", "d": 1, "n": 5, "a": "イ"}, {"no": 2, "ch": 1, "title": "1か月の読書冊数の中央値", "d": 1, "n": 5, "a": "オ"}, {"no": 3, "ch": 1, "title": "通信量の最頻値・中央値・平均値の大小", "d": 1, "n": 5, "a": "ア"}, {"no": 4, "ch": 1, "title": "睡眠時間の中央値が入る階級", "d": 1, "n": 5, "a": "エ"}, {"no": 5, "ch": 1, "title": "箱ひげ図からハンドボール投げの範囲と四分位範囲", "d": 1, "n": 5, "a": "ウ"}, {"no": 6, "ch": 1, "title": "外れ値を加えたときの平均と中央値の変化", "d": 2, "n": 5, "a": "イ"}, {"no": 7, "ch": 1, "title": "水道使用量の度数分布表から平均", "d": 2, "n": 5, "a": "エ"}, {"no": 8, "ch": 1, "title": "りんごの重さの累積相対度数", "d": 2, "n": 5, "a": "オ"}, {"no": 9, "ch": 1, "title": "3店舗の全体の平均客単価", "d": 2, "n": 5, "a": "ウ"}, {"no": 10, "ch": 1, "title": "シェアサイクル利用回数の四分位範囲", "d": 2, "n": 5, "a": "オ"}, {"no": 11, "ch": 1, "title": "ピザの配達時間の外れ値の境界", "d": 2, "n": 5, "a": "オ"}, {"no": 12, "ch": 1, "title": "ネットショップ売上の平均成長率（幾何平均）", "d": 3, "n": 5, "a": "ア"}, {"no": 13, "ch": 1, "title": "サイクリングの往復の平均の速さ（調和平均）", "d": 3, "n": 5, "a": "イ"}, {"no": 14, "ch": 1, "title": "電気代の欠けた月の逆算と中央値", "d": 3, "n": 5, "a": "ア"}, {"no": 15, "ch": 2, "title": "握力の分散", "d": 1, "n": 5, "a": "オ"}, {"no": 16, "ch": 2, "title": "ボトルの内容量の不偏分散", "d": 1, "n": 5, "a": "エ"}, {"no": 17, "ch": 2, "title": "メロンの糖度のz得点", "d": 1, "n": 5, "a": "エ"}, {"no": 18, "ch": 2, "title": "卵の重さのばらつきを変動係数で比べる", "d": 1, "n": 5, "a": "エ"}, {"no": 19, "ch": 2, "title": "値上げ後の定食価格の平均と標準偏差", "d": 1, "n": 5, "a": "ウ"}, {"no": 20, "ch": 2, "title": "摂氏から華氏に変えたときの標準偏差", "d": 1, "n": 5, "a": "ア"}, {"no": 21, "ch": 2, "title": "標準化した歩数の平均と分散", "d": 1, "n": 5, "a": "ア"}, {"no": 22, "ch": 2, "title": "釣り大会の釣果の分散（簡便式）", "d": 2, "n": 5, "a": "イ"}, {"no": 23, "ch": 2, "title": "数学テストの偏差値", "d": 2, "n": 5, "a": "エ"}, {"no": 24, "ch": 2, "title": "睡眠時間の度数分布表から分散", "d": 2, "n": 5, "a": "イ"}, {"no": 25, "ch": 2, "title": "2科目のテストの z 得点を比べる", "d": 2, "n": 5, "a": "エ"}, {"no": 26, "ch": 2, "title": "時給の加算と一律倍率での分散", "d": 2, "n": 5, "a": "イ"}, {"no": 27, "ch": 2, "title": "2つの農園を合わせたイチゴの重さの分散", "d": 3, "n": 5, "a": "オ"}, {"no": 28, "ch": 2, "title": "記録漏れ1人を加えた配達個数の標準偏差", "d": 3, "n": 5, "a": "イ"}, {"no": 29, "ch": 3, "title": "広告費と来店客数の共分散", "d": 1, "n": 5, "a": "イ"}, {"no": 30, "ch": 3, "title": "中古車の走行距離と価格の相関係数", "d": 1, "n": 5, "a": "ア"}, {"no": 31, "ch": 3, "title": "身長の単位を cm から m に変えたときの共分散と相関係数", "d": 1, "n": 5, "a": "ウ"}, {"no": 32, "ch": 3, "title": "ミスの数を得点に直したときの相関係数", "d": 1, "n": 5, "a": "エ"}, {"no": 33, "ch": 3, "title": "運動時間と体脂肪率の減少の相関係数", "d": 2, "n": 5, "a": "エ"}, {"no": 34, "ch": 3, "title": "築年数と家賃の集計値から相関係数", "d": 2, "n": 5, "a": "ア"}, {"no": 35, "ch": 3, "title": "相関係数と共分散から標準偏差を逆算", "d": 2, "n": 5, "a": "エ"}, {"no": 36, "ch": 3, "title": "散布図の6点から相関係数", "d": 2, "n": 5, "a": "ウ"}, {"no": 37, "ch": 3, "title": "食費と光熱費の合計の標準偏差", "d": 2, "n": 5, "a": "エ"}, {"no": 38, "ch": 3, "title": "料理コンテストの順位相関", "d": 2, "n": 5, "a": "イ"}, {"no": 39, "ch": 3, "title": "中古車の決定係数から相関係数", "d": 2, "n": 5, "a": "ア"}, {"no": 40, "ch": 3, "title": "外れ値を除いたときの相関係数の変化", "d": 3, "n": 5, "a": "ウ"}, {"no": 41, "ch": 3, "title": "朝食と眠気の分割表から φ 係数", "d": 3, "n": 5, "a": "ウ"}, {"no": 42, "ch": 3, "title": "負の相関がある2チームの得点差の標準偏差", "d": 3, "n": 5, "a": "オ"}, {"no": 43, "ch": 4, "title": "広告費と来店客数の回帰係数", "d": 1, "n": 5, "a": "エ"}, {"no": 44, "ch": 4, "title": "部屋の広さと家賃の切片", "d": 1, "n": 5, "a": "ア"}, {"no": 45, "ch": 4, "title": "タクシー料金の予測値", "d": 1, "n": 5, "a": "エ"}, {"no": 46, "ch": 4, "title": "英単語テストの残差", "d": 1, "n": 5, "a": "ア"}, {"no": 47, "ch": 4, "title": "スマホ使用時間と睡眠時間の決定係数", "d": 1, "n": 5, "a": "イ"}, {"no": 48, "ch": 4, "title": "気温とアイス販売数の予測増加量", "d": 1, "n": 5, "a": "オ"}, {"no": 49, "ch": 4, "title": "模試の数学と物理の回帰係数", "d": 2, "n": 5, "a": "ア"}, {"no": 50, "ch": 4, "title": "運動時間と心拍数：逆向きの回帰", "d": 2, "n": 5, "a": "オ"}, {"no": 51, "ch": 4, "title": "工場の電力使用量の決定係数", "d": 2, "n": 5, "a": "ウ"}, {"no": 52, "ch": 4, "title": "ミニトマトの残差平方和", "d": 2, "n": 5, "a": "オ"}, {"no": 53, "ch": 4, "title": "移動販売車の売上：単位の変換", "d": 2, "n": 5, "a": "エ"}, {"no": 54, "ch": 4, "title": "会員数の対数回帰", "d": 3, "n": 5, "a": "エ"}, {"no": 55, "ch": 4, "title": "父と息子の身長：平均への回帰", "d": 3, "n": 5, "a": "オ"}, {"no": 56, "ch": 4, "title": "読書時間の欠けた値を回帰直線から逆算", "d": 3, "n": 5, "a": "エ"}, {"no": 57, "ch": 5, "title": "語学ができる社員の割合", "d": 1, "n": 5, "a": "ウ"}, {"no": 58, "ch": 5, "title": "3つの信号がすべて青", "d": 1, "n": 5, "a": "イ"}, {"no": 59, "ch": 5, "title": "スポーツジムのヨガとプール", "d": 1, "n": 5, "a": "ウ"}, {"no": 60, "ch": 5, "title": "記念写真で2人が隣り合う", "d": 1, "n": 5, "a": "エ"}, {"no": 61, "ch": 5, "title": "2台のプリンターの故障", "d": 1, "n": 5, "a": "イ"}, {"no": 62, "ch": 5, "title": "スポーツジムの退会者の内訳", "d": 2, "n": 5, "a": "オ"}, {"no": 63, "ch": 5, "title": "電池を2個続けて取り出す", "d": 2, "n": 5, "a": "ア"}, {"no": 64, "ch": 5, "title": "2つの工場の充電ケーブルの不良率", "d": 2, "n": 5, "a": "イ"}, {"no": 65, "ch": 5, "title": "朝食と運動習慣は独立か", "d": 2, "n": 5, "a": "イ"}, {"no": 66, "ch": 5, "title": "福引きで当たりがちょうど2本", "d": 2, "n": 5, "a": "オ"}, {"no": 67, "ch": 5, "title": "輪投げで3回中2回以上成功", "d": 2, "n": 5, "a": "エ"}, {"no": 68, "ch": 5, "title": "レアアイテムが出るまでの回数", "d": 3, "n": 5, "a": "エ"}, {"no": 69, "ch": 5, "title": "簡易検査の陽性的中率", "d": 3, "n": 5, "a": "ウ"}, {"no": 70, "ch": 5, "title": "迷惑メールフィルタ", "d": 3, "n": 5, "a": "エ"}, {"no": 71, "ch": 5, "title": "5人の中に誕生月が同じ人がいる確率", "d": 3, "n": 5, "a": "オ"}, {"no": 72, "ch": 6, "title": "1日に受け取る宅配便の個数", "d": 1, "n": 5, "a": "ウ"}, {"no": 73, "ch": 6, "title": "アルバイトの日給の標準偏差", "d": 1, "n": 5, "a": "ア"}, {"no": 74, "ch": 6, "title": "すごろくの特殊なサイコロ", "d": 1, "n": 5, "a": "ウ"}, {"no": 75, "ch": 6, "title": "ラーメン1杯の提供時間のばらつき", "d": 1, "n": 5, "a": "オ"}, {"no": 76, "ch": 6, "title": "スクラッチくじの期待値と参加費", "d": 1, "n": 5, "a": "ウ"}, {"no": 77, "ch": 6, "title": "標本平均の標準偏差", "d": 1, "n": 5, "a": "イ"}, {"no": 78, "ch": 6, "title": "屋台の利益の期待値", "d": 1, "n": 5, "a": "イ"}, {"no": 79, "ch": 6, "title": "少年サッカーチームの得点の分散", "d": 2, "n": 5, "a": "ア"}, {"no": 80, "ch": 6, "title": "問い合わせ電話の件数と未知の確率", "d": 2, "n": 5, "a": "イ"}, {"no": 81, "ch": 6, "title": "パンの焼き上がり時間の分散", "d": 2, "n": 5, "a": "ウ"}, {"no": 82, "ch": 6, "title": "2資産に半分ずつ投資したときのリスク", "d": 2, "n": 5, "a": "ア"}, {"no": 83, "ch": 6, "title": "保険の支払額の標準偏差", "d": 2, "n": 5, "a": "ア"}, {"no": 84, "ch": 6, "title": "窓口の待ち時間（指数分布）", "d": 2, "n": 5, "a": "ウ"}, {"no": 85, "ch": 6, "title": "確率密度関数 f(x)＝2x の期待値", "d": 3, "n": 5, "a": "イ"}, {"no": 86, "ch": 6, "title": "混雑度の分散（確率密度関数）", "d": 3, "n": 5, "a": "ア"}, {"no": 87, "ch": 7, "title": "くじ付き自販機で2回当たる確率", "d": 1, "n": 5, "a": "イ"}, {"no": 88, "ch": 7, "title": "発芽する種の数の分散", "d": 1, "n": 5, "a": "ウ"}, {"no": 89, "ch": 7, "title": "ホット飲料がちょうど3本売れる確率", "d": 1, "n": 5, "a": "ア"}, {"no": 90, "ch": 7, "title": "パンク修理が1件以上ある確率", "d": 1, "n": 5, "a": "オ"}, {"no": 91, "ch": 7, "title": "握力が45 kgを超える割合", "d": 1, "n": 5, "a": "ア"}, {"no": 92, "ch": 7, "title": "模試で上位5%に入る点数", "d": 1, "n": 5, "a": "ウ"}, {"no": 93, "ch": 7, "title": "不良品が1個以下である確率", "d": 2, "n": 5, "a": "オ"}, {"no": 94, "ch": 7, "title": "20分間に注文が来ない確率", "d": 2, "n": 5, "a": "ウ"}, {"no": 95, "ch": 7, "title": "配送ミスの件数（ポアソン近似）", "d": 2, "n": 5, "a": "ウ"}, {"no": 96, "ch": 7, "title": "弁当の重さが範囲内に入る割合", "d": 2, "n": 5, "a": "オ"}, {"no": 97, "ch": 7, "title": "ペットボトル飲料の規格外率", "d": 2, "n": 5, "a": "オ"}, {"no": 98, "ch": 7, "title": "調理と配達の合計時間が50分を超える確率", "d": 3, "n": 5, "a": "イ"}, {"no": 99, "ch": 7, "title": "アンケートの賛成者数（正規近似）", "d": 3, "n": 5, "a": "ア"}, {"no": 100, "ch": 7, "title": "平均がずれた袋詰め機の標準偏差の上限", "d": 3, "n": 5, "a": "オ"}];
-  var CHAPTERS = ["平均・中央値・分位数", "分散・標準偏差・標準化", "共分散と相関係数", "回帰直線と決定係数", "確率と条件付き確率", "確率変数の期待値と分散", "二項分布・ポアソン分布・正規分布"];
-  var KEY = "stat01-answers-v1";
-  var LABELS = ["ア", "イ", "ウ", "エ", "オ"];
-  var answers = {};
-  var checkedChapters = {};
-  try { answers = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { answers = {}; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) {} }
+  var CFG = {"vol": "stat01", "key": "stat01-answers-v1", "keyT": null, "key2": "stat01-study-v2", "unit": "章", "secHead": "第{c}章　{name}", "rowLabel": "問{no}", "ariaLabel": "問{no}", "markExtra": "", "summary": null, "groupOrder": null, "tabs": false, "timer": false, "sticky": true, "jump": false, "chapters": [{"c": 1, "name": "平均・中央値・分位数"}, {"c": 2, "name": "分散・標準偏差・標準化"}, {"c": 3, "name": "共分散と相関係数"}, {"c": 4, "name": "回帰直線と決定係数"}, {"c": 5, "name": "確率と条件付き確率"}, {"c": 6, "name": "確率変数の期待値と分散"}, {"c": 7, "name": "二項分布・ポアソン分布・正規分布"}]};
+  var DATA = [{"no": 1, "ch": 1, "title": "コンビニのお茶の販売本数の平均", "d": 1, "n": 5, "a": "イ", "x": {"ア": "平均ではなく中央値（小さい順で4番目の44）を答えた", "エ": "最大値と最小値の真ん中 (56＋38) / 2 を平均と取り違えた", "オ": "合計を n－1 ＝ 6 で割った"}, "k": "合計は 43＋38＋51＋47＋39＋56＋44 ＝ 318。平均 x̄ ＝ 318 / 7 ＝ 45.428… なので，小数第2位を四捨五入して 45.4。", "r": "問1", "pg": 43}, {"no": 2, "ch": 1, "title": "1か月の読書冊数の中央値", "d": 1, "n": 5, "a": "オ", "x": {"ア": "中央値ではなく最頻値（2回現れる 3）を答えた", "イ": "偶数個なのに4番目の値 4 だけを答えた", "ウ": "4番目と5番目の平均を取った（位置のずれ）", "エ": "偶数個なのに5番目の値だけを答えた"}, "k": "小さい順に並べると 2，3，3，4，5，6，7，9，12，15。データは10個（偶数）なので，中央値は5番目と6番目の平均で (5＋6) / 2 ＝ 5.5。", "r": "問2", "pg": 43}, {"no": 3, "ch": 1, "title": "通信量の最頻値・中央値・平均値の大小", "d": 1, "n": 5, "a": "ア", "x": {"イ": "並べ替えずに元の並びの5番目（19）を中央値とした", "ウ": "左に裾の長い分布の大小関係と取り違えた（順序を逆に覚えた）"}, "k": "小さい順に並べると 3，4，4，4，5，6，8，12，19。最も多く現れる値は 4（3回）なので最頻値は 4。", "r": "問3", "pg": 43}, {"no": 4, "ch": 1, "title": "睡眠時間の中央値が入る階級", "d": 1, "n": 5, "a": "エ", "x": {"ウ": "表の真ん中の行（5階級のうち3番目）を答えた", "オ": "度数が最も大きい階級（最頻値の階級）を答えた"}, "k": "累積度数は 2，8，17，25，40 で，40 で割った累積相対度数は 0.05，0.20，0.425，0.625，1.00。", "r": "問4", "pg": 44}, {"no": 5, "ch": 1, "title": "箱ひげ図からハンドボール投げの範囲と四分位範囲", "d": 1, "n": 5, "a": "ウ", "x": {"ア": "四分位範囲の代わりに四分位偏差（四分位範囲の半分）を答えた", "イ": "四分位範囲を 第3四分位数－中央値 で求めた", "エ": "範囲を 最大値－中央値 で求めた", "オ": "範囲と四分位範囲を取り違えた"}, "k": "範囲 ＝ 最大値 － 最小値 ＝ 33.0 － 9.5 ＝ 23.5 m。四分位範囲 ＝ 第3四分位数 － 第1四分位数 ＝ 24.5 － 16.0 ＝ 8.5 m。", "r": "問5", "pg": 44}, {"no": 6, "ch": 1, "title": "外れ値を加えたときの平均と中央値の変化", "d": 2, "n": 5, "a": "イ", "x": {"ア": "8個の中央値を4番目の値 11 だけで求めた", "ウ": "8個の中央値を5番目の値 12 だけで求めた", "エ": "58 を加えた後も合計を 7 で割った", "オ": "平均と中央値の増加量を取り違えた"}, "k": "加える前：合計 79，平均 79 / 7 ＝ 11.285…。小さい順 8，9，10，11，12，14，15 の4番目なので中央値 11。", "r": "問6", "pg": 44}, {"no": 7, "ch": 1, "title": "水道使用量の度数分布表から平均", "d": 2, "n": 5, "a": "エ", "x": {"ア": "階級値の代わりに階級の下端（0，10，…，40）を使った", "イ": "度数で重み付けせず，階級値5つの単純平均を取った", "ウ": "平均ではなく中央値（20以上30未満の階級内で比例配分した値）を求めた", "オ": "階級値の代わりに階級の上端（10，20，…，50）を使った"}, "k": "階級値は 5，15，25，35，45。階級値×度数の合計は 5×3＋15×13＋25×15＋35×12＋45×7 ＝ 15＋195＋375＋420＋315 ＝ 1320。", "r": "問7", "pg": 45}, {"no": 8, "ch": 1, "title": "りんごの重さの累積相対度数", "d": 2, "n": 5, "a": "オ", "x": {"ア": "累積せず，その階級だけの相対度数 13 / 60 を答えた", "イ": "重い方の階級から累積した (13＋7) / 60 を答えた", "ウ": "1つ手前の階級（280以上300未満）までの累積 40 / 60 を答えた"}, "k": "軽い方から度数を足すと，300以上320未満の階級までの累積度数は 5＋14＋21＋13 ＝ 53。", "r": "問8", "pg": 45}, {"no": 9, "ch": 1, "title": "3店舗の全体の平均客単価", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "3店舗の平均客単価の中央値を答えた", "エ": "客数で重み付けせず，3店舗の平均客単価をそのまま平均した"}, "k": "各店の売上合計は 客数×平均客単価 で，380×1240 ＝ 471200，240×1745 ＝ 418800，300×1078 ＝ 323400。", "r": "問9", "pg": 45}, {"no": 10, "ch": 1, "title": "シェアサイクル利用回数の四分位範囲", "d": 2, "n": 5, "a": "オ", "x": {"ア": "第3四分位数から第1四分位数でなく中央値 34 を引いた", "イ": "四分位範囲ではなくその半分（四分位偏差）を答えた", "ウ": "並べ替えずに元の並びの前半5個・後半5個の中央値を使った"}, "k": "小さい順に並べると 18，23，26，29，33，35，38，41，47，52。", "r": "問10", "pg": 46}, {"no": 11, "ch": 1, "title": "ピザの配達時間の外れ値の境界", "d": 2, "n": 5, "a": "オ", "x": {"ア": "第3四分位数ではなく第1四分位数に 1.5×四分位範囲 を足した", "イ": "四分位範囲の代わりに 第3四分位数－中央値（6）を使った", "ウ": "第3四分位数ではなく中央値に 1.5×四分位範囲 を足した", "エ": "1.5倍を忘れて 四分位範囲 をそのまま足した"}, "k": "四分位範囲 ＝ 34 － 23 ＝ 11 分。1.5×11 ＝ 16.5 なので，上側の境界値は 34＋16.5 ＝ 50.5 分。", "r": "問11", "pg": 46}, {"no": 12, "ch": 1, "title": "ネットショップ売上の平均成長率（幾何平均）", "d": 3, "n": 5, "a": "ア", "x": {"イ": "増減率をそのまま算術平均した (15－8＋22＋7) / 4", "ウ": "4年間の増加率 38.1…% を 4 で割った", "エ": "4乗根ではなく平方根（√1回）で止めた", "オ": "4年間の増加率 38.1% をそのまま1年あたりの率とした"}, "k": "前年比を倍率に直すと 1.15，0.92，1.22，1.07。", "r": "問12", "pg": 46}, {"no": 13, "ch": 1, "title": "サイクリングの往復の平均の速さ（調和平均）", "d": 3, "n": 5, "a": "イ", "x": {"ア": "片道の道のり 4.5 km を往復の時間で割った", "ウ": "2つの速さの幾何平均を取った", "エ": "2つの速さを算術平均した"}, "k": "上りの時間は 4.5 / 7.2 ＝ 0.625 時間，下りの時間は 4.5 / 11.4 ＝ 0.3947… 時間で，往復の時間は 1.0197… 時間。", "r": "問13", "pg": 47}, {"no": 14, "ch": 1, "title": "電気代の欠けた月の逆算と中央値", "d": 3, "n": 5, "a": "ア", "x": {"イ": "中央値と平均値を取り違えた", "ウ": "8個の中央値を5番目の値だけで求めた", "エ": "中央値の位置を1つずらし，5番目と6番目の平均をとった", "オ": "並べ替えずに，補った月を末尾に加えた並びの4番目と5番目の平均をとった"}, "k": "8か月分の合計は 8450×8 ＝ 67600 円。", "r": "問14", "pg": 47}, {"no": 15, "ch": 2, "title": "握力の分散", "d": 1, "n": 5, "a": "オ", "x": {"ア": "偏差を二乗せず，偏差の絶対値の平均（平均偏差）を求めた", "イ": "分散ではなく標準偏差（√22）を答えた", "ウ": "n－1 で割ったうえに平方根まで取った（不偏分散の平方根）"}, "k": "平均 x̄ ＝ (32＋27＋38＋24＋35＋30) / 6 ＝ 186 / 6 ＝ 31。", "r": "問15", "pg": 48}, {"no": 16, "ch": 2, "title": "ボトルの内容量の不偏分散", "d": 1, "n": 5, "a": "エ", "x": {"ア": "n で割った分散の平方根（標準偏差）を答えた", "イ": "平方根を取って標準偏差にしてしまった", "ウ": "n ＝ 5 で割った（標本分散）", "オ": "偏差の二乗の和を割り忘れた"}, "k": "平均 x̄ ＝ (502＋498＋505＋497＋503) / 5 ＝ 2505 / 5 ＝ 501。", "r": "問16", "pg": 48}, {"no": 17, "ch": 2, "title": "メロンの糖度のz得点", "d": 1, "n": 5, "a": "エ", "x": {"ア": "引き算の順序を逆にした (平均－値)", "イ": "偏差と標準偏差の割り算を逆にした（1.6 / 2.3）", "ウ": "標準偏差ではなく分散 1.6² ＝ 2.56 で割った", "オ": "標準偏差で割り忘れた（偏差のまま）"}, "k": "z ＝ (値 － 平均) / 標準偏差 ＝ (16.5 － 14.2) / 1.6 ＝ 2.3 / 1.6 ＝ 1.4375 なので 1.44。", "r": "問17", "pg": 48}, {"no": 18, "ch": 2, "title": "卵の重さのばらつきを変動係数で比べる", "d": 1, "n": 5, "a": "エ", "x": {"ア": "標準偏差が大きい鶏卵の方を選んだ（鶏卵の変動係数）", "ウ": "標準偏差でなく分散（0.9²＝0.81）を平均で割った", "オ": "平均 / 標準偏差 と分子分母を逆にした（10.8 / 0.9 ＝ 12.0）"}, "k": "鶏卵の変動係数 ＝ 2.3 / 66.2 ＝ 0.0347… で 3.5％。うずらの卵の変動係数 ＝ 0.9 / 10.8 ＝ 0.0833… で 8.3％。", "r": "問18", "pg": 49}, {"no": 19, "ch": 2, "title": "値上げ後の定食価格の平均と標準偏差", "d": 1, "n": 5, "a": "ウ", "x": {"ア": "平均に 30 円を足し忘れた", "イ": "標準偏差を 1.1 倍し忘れた", "エ": "標準偏差にも 30 円を足した", "オ": "30 円を先に足してから 1.1 倍した（1.1×(620＋30)）"}, "k": "y ＝ ax＋b と変換すると，平均は a×x̄＋b，標準偏差は |a|×s になる。平均 ＝ 1.1×620＋30 ＝ 682＋30 ＝ 712.0 円。", "r": "問19", "pg": 49}, {"no": 20, "ch": 2, "title": "摂氏から華氏に変えたときの標準偏差", "d": 1, "n": 5, "a": "ア", "x": {"イ": "標準偏差に 1.8² を掛けた", "ウ": "分散 7.84 に 1.8 を掛けた（平方根を取っていない）", "エ": "標準偏差でなく華氏の分散（5.04²）を答えた", "オ": "標準偏差にも 32 を足した"}, "k": "摂氏での標準偏差 ＝ √7.84 ＝ 2.8 ℃。F ＝ 1.8C＋32 のとき，標準偏差は 1.8 倍になり，＋32 は影響しない。", "r": "問20", "pg": 49}, {"no": 21, "ch": 2, "title": "標準化した歩数の平均と分散", "d": 1, "n": 5, "a": "ア", "x": {"イ": "z の分散を n－1 ＝ 4 で割った（5 / 4）", "ウ": "元データの標準偏差 2.28 のままだと考えた", "エ": "元データの分散 5.2 のままだと考えた", "オ": "平均は元の平均 7 のままだと考えた"}, "k": "平均 x̄ ＝ (4＋7＋9＋5＋10) / 5 ＝ 35 / 5 ＝ 7。偏差は －3，0，2，－2，3 で，二乗の和は 9＋0＋4＋4＋9 ＝ 26，分散 ＝ 26 / 5 ＝ 5.2，s ＝ √5.2 ＝ 2.280…。", "r": "問21", "pg": 50}, {"no": 22, "ch": 2, "title": "釣り大会の釣果の分散（簡便式）", "d": 2, "n": 5, "a": "イ", "x": {"ア": "分散でなく標準偏差（√8.61）を答えた", "ウ": "n－1 で割った（不偏分散）", "エ": "x の平均 7.125 を整数 7 に丸めてから (x の平均)² を計算した", "オ": "x² の平均を求めるときだけ n－1 ＝ 7 で割った"}, "k": "Σx ＝ 5＋9＋3＋12＋8＋4＋10＋6 ＝ 57 なので平均 x̄ ＝ 57 / 8 ＝ 7.125。", "r": "問22", "pg": 50}, {"no": 23, "ch": 2, "title": "数学テストの偏差値", "d": 2, "n": 5, "a": "エ", "x": {"ア": "50 を足し忘れた（10×z だけ）", "イ": "標準偏差ではなく分散 144 で割った"}, "k": "標準偏差は分散の平方根で √144 ＝ 12 点。z ＝ (77 － 58.3) / 12 ＝ 18.7 / 12 ＝ 1.5583…。", "r": "問23", "pg": 50}, {"no": 24, "ch": 2, "title": "睡眠時間の度数分布表から分散", "d": 2, "n": 5, "a": "イ", "x": {"ア": "分散でなく標準偏差（√1.14）を答えた", "ウ": "n－1 ＝ 39 で割った（45.6 / 39）", "エ": "度数を掛けずに5つの階級値だけで分散を計算した", "オ": "度数を掛けずに5つの階級値だけで計算し，さらに 5－1 ＝ 4 で割った"}, "k": "平均 x̄ ＝ (4.5×3＋5.5×8＋6.5×15＋7.5×10＋8.5×4) / 40 ＝ (13.5＋44＋97.5＋75＋34) / 40 ＝ 264 / 40 ＝ 6.6。", "r": "問24", "pg": 51}, {"no": 25, "ch": 2, "title": "2科目のテストの z 得点を比べる", "d": 2, "n": 5, "a": "エ", "x": {"ア": "分散のまま割った（数学：19.8 / 196）", "イ": "分散のまま割った（国語：10.5 / 49）", "ウ": "平均との差が大きい数学を選んだ"}, "k": "標準偏差は分散の平方根なので，国語 √49 ＝ 7，数学 √196 ＝ 14。国語の z ＝ (74－63.5) / 7 ＝ 10.5 / 7 ＝ 1.50。", "r": "問25", "pg": 51}, {"no": 26, "ch": 2, "title": "時給の加算と一律倍率での分散", "d": 2, "n": 5, "a": "イ", "x": {"ア": "案2 で分散を 1.2 倍にした（1.2² でなく 1.2）", "ウ": "案1 で分散に 50 を足し，案2 も 1.2 倍にした", "エ": "案1 で分散に 50 を足した", "オ": "案1 で分散に 50² を足した"}, "k": "全員に同じ額を足しても，各人の平均からの偏差は変わらないので分散は変わらない。案1 の分散 ＝ 3025。", "r": "問26", "pg": 51}, {"no": 27, "ch": 2, "title": "2つの農園を合わせたイチゴの重さの分散", "d": 3, "n": 5, "a": "オ", "x": {"ア": "平均の違いによるばらつき（群間の分散）だけを答えた", "イ": "2つの分散を単純平均した", "ウ": "各農園の分散を個数で重み付けして平均しただけで，平均の違いによるばらつきを足し忘れた", "エ": "各農園の分散を個数で重み付けせず単純平均し，平均の違いによるばらつきを足した"}, "k": "全体の平均 ＝ (20×18.4＋30×21.9) / 50 ＝ (368＋657) / 50 ＝ 1025 / 50 ＝ 20.5。", "r": "問27", "pg": 52}, {"no": 28, "ch": 2, "title": "記録漏れ1人を加えた配達個数の標準偏差", "d": 3, "n": 5, "a": "イ", "x": {"ア": "追加しても元の標準偏差のままと考えた", "ウ": "9 人の分散を n－1 ＝ 8 で割った", "エ": "平均を 96.5 のまま更新せずに分散を求めた", "オ": "平方根を取り忘れた（分散のまま）"}, "k": "分散 ＝ Σx² / n －x̄² より Σx² ＝ n×(s²＋x̄²)。", "r": "問28", "pg": 52}, {"no": 29, "ch": 3, "title": "広告費と来店客数の共分散", "d": 1, "n": 5, "a": "イ", "x": {"ウ": "n－1 ＝ 4 で割った", "エ": "偏差の積の和を n で割り忘れた", "オ": "Σxy / n から x̄ȳ を引き忘れた"}, "k": "x の平均 ＝ (2＋5＋3＋7＋8) / 5 ＝ 25 / 5 ＝ 5，y の平均 ＝ (12＋19＋15＋22＋27) / 5 ＝ 95 / 5 ＝ 19。", "r": "問29", "pg": 53}, {"no": 30, "ch": 3, "title": "中古車の走行距離と価格の相関係数", "d": 1, "n": 5, "a": "ア", "x": {"イ": "相関係数を二乗した値に負の符号を付けた", "ウ": "標準偏差でなく分散（3.2²×15.0²）で割った", "エ": "相関係数を二乗した（決定係数）", "オ": "符号を落とした"}, "k": "相関係数 r ＝ 共分散 / (x の標準偏差×y の標準偏差) ＝ －38.4 / (3.2×15.0) ＝ －38.4 / 48 ＝ －0.80。", "r": "問30", "pg": 53}, {"no": 31, "ch": 3, "title": "身長の単位を cm から m に変えたときの共分散と相関係数", "d": 1, "n": 5, "a": "ウ", "x": {"ア": "共分散を 1 / 100² 倍にした（分散と同じ扱いにした）", "イ": "相関係数まで 1 / 100 倍にした", "エ": "共分散も変わらないと考えた", "オ": "cm → m で 100 倍すると逆にした"}, "k": "u ＝ x / 100 とすると，u の偏差は x の偏差の 1 / 100 になるので，共分散も 1 / 100 倍になる：42.6×0.01 ＝ 0.426。", "r": "問31", "pg": 53}, {"no": 32, "ch": 3, "title": "ミスの数を得点に直したときの相関係数", "d": 1, "n": 5, "a": "エ", "x": {"ア": "符号が反転することを見落とした", "イ": "相関係数を二乗して負の符号を付けた", "ウ": "相関係数を二乗した", "オ": "1 から相関係数の二乗を引いた（1－r² と混同した）"}, "k": "w ＝ －2y＋100 のように y を a 倍して b を足すと，共分散は a 倍，w の標準偏差は |a| 倍になる。", "r": "問32", "pg": 54}, {"no": 33, "ch": 3, "title": "運動時間と体脂肪率の減少の相関係数", "d": 2, "n": 5, "a": "エ", "x": {"ア": "回帰直線の傾き Sxy / Sxx と取り違えた", "イ": "共分散は n で，標準偏差は n－1 で割って混ぜた", "ウ": "相関係数の二乗（決定係数）を答えた"}, "k": "x の平均 ＝ 27 / 6 ＝ 4.5，y の平均 ＝ 15.0 / 6 ＝ 2.5。", "r": "問33", "pg": 54}, {"no": 34, "ch": 3, "title": "築年数と家賃の集計値から相関係数", "d": 2, "n": 5, "a": "ア", "x": {"ウ": "分母の平方根を取り忘れた（－70 / 5800）", "エ": "平均を引かずに Σxy / √(Σx²×Σy²) とした", "オ": "符号を落とした（Sxy が負であることを見落とした）"}, "k": "偏差平方和・偏差積和を集計値から求める。Sxx ＝ Σx²－(Σx)² / n ＝ 2830－150² / 10 ＝ 2830－2250 ＝ 580。", "r": "問34", "pg": 54}, {"no": 35, "ch": 3, "title": "相関係数と共分散から標準偏差を逆算", "d": 2, "n": 5, "a": "エ", "x": {"ア": "x の分散 20.25 を標準偏差のつもりで使った", "イ": "r で割るべきところを r を掛けた", "ウ": "r で割り忘れた", "オ": "標準偏差でなく分散（sy²）を答えた"}, "k": "r ＝ 共分散 / (sx×sy) を sy について解くと sy ＝ 共分散 / (r×sx)。x の標準偏差 sx ＝ √20.25 ＝ 4.5。", "r": "問35", "pg": 55}, {"no": 36, "ch": 3, "title": "散布図の6点から相関係数", "d": 2, "n": 5, "a": "ウ", "x": {"イ": "y を x で説明する回帰直線の傾き Sxy / Sxx（＝ 0.67）と取り違えた（この例では r² も 0.67 になる）", "エ": "平均を引かずに Σxy / √(Σx²×Σy²) とした", "オ": "x を y で説明する回帰の傾き Sxy / Syy と取り違えた"}, "k": "x の平均 ＝ 36 / 6 ＝ 6，y の平均 ＝ 36 / 6 ＝ 6。x の偏差 －4，－2，－1，1，2，4，y の偏差 －3，－2，1，－1，3，2。", "r": "問36", "pg": 55}, {"no": 37, "ch": 3, "title": "食費と光熱費の合計の標準偏差", "d": 2, "n": 5, "a": "エ", "x": {"ア": "差 X－Y の公式と混同し，共分散の項を引いた（√(36＋16－12)）", "イ": "共分散の項を忘れた（√(36＋16)）", "ウ": "共分散を2倍し忘れた（√(36＋16＋6)）", "オ": "標準偏差どうしを足した（6＋4）"}, "k": "まず共分散を求める。共分散 ＝ r×(X の標準偏差)×(Y の標準偏差) ＝ 0.25×√36×√16 ＝ 0.25×6×4 ＝ 6。", "r": "問37", "pg": 55}, {"no": 38, "ch": 3, "title": "料理コンテストの順位相関", "d": 2, "n": 5, "a": "イ", "x": {"ア": "「1－」を忘れ，6Σd² / {n(n²－1)} のままにした", "ウ": "d を二乗せず絶対値の和（6）を使った", "エ": "分子の 6 を掛け忘れた", "オ": "d を二乗せず符号付きのまま足した（和が 0 になり 1 になる）"}, "k": "順位の差 d（審査員1－審査員2）は A から順に 1，0，－1，－2，1，1。d² は 1，0，1，4，1，1 で Σd² ＝ 8。", "r": "問38", "pg": 56}, {"no": 39, "ch": 3, "title": "中古車の決定係数から相関係数", "d": 2, "n": 5, "a": "ア", "x": {"イ": "決定係数をそのまま相関係数とし，符号だけ負にした", "エ": "決定係数をそのまま相関係数とした", "オ": "平方根は取ったが，傾きが負であることを見落とした"}, "k": "単回帰では，決定係数は相関係数の2乗に等しい（R² ＝ r²）。よって |r| ＝ √0.643 ＝ 0.8018…。", "r": "問39", "pg": 56}, {"no": 40, "ch": 3, "title": "外れ値を除いたときの相関係数の変化", "d": 3, "n": 5, "a": "ウ", "x": {"ア": "引く順序を逆にした（7世帯－6世帯）", "イ": "差でなく7世帯の相関係数を答えた", "エ": "相関係数の二乗（決定係数）どうしの差をとった", "オ": "差でなく6世帯の相関係数を答えた"}, "k": "6世帯：x の平均 ＝ 36 / 6 ＝ 6，y の平均 ＝ 30 / 6 ＝ 5。", "r": "問40", "pg": 56}, {"no": 41, "ch": 3, "title": "朝食と眠気の分割表から φ 係数", "d": 3, "n": 5, "a": "ウ", "x": {"ア": "分母を n² ＝ 10000 にした", "イ": "φ の二乗を答えた", "エ": "眠気なしの割合の差（50 / 70－10 / 30）を答えた", "オ": "オッズ比 ad / bc を答えた"}, "k": "a ＝ 50，b ＝ 20，c ＝ 10，d ＝ 20。ad－bc ＝ 50×20－20×10 ＝ 1000－200 ＝ 800。", "r": "問41", "pg": 57}, {"no": 42, "ch": 3, "title": "負の相関がある2チームの得点差の標準偏差", "d": 3, "n": 5, "a": "オ", "x": {"ア": "標準偏差どうしを引いた（6.5－5.0）", "イ": "差の分散を 分散どうしの差 と考えた（√(42.25－25)）", "ウ": "符号を取り違えて －2×共分散 を ＋2×共分散 にした（√47.75）", "エ": "共分散の項を忘れた（√(42.25＋25)）"}, "k": "共分散 ＝ r×sx×sy ＝ －0.30×6.5×5.0 ＝ －9.75。V[X－Y] ＝ V[X]＋V[Y]－2×共分散 ＝ 6.5²＋5.0²－2×(－9.75) ＝ 42.25＋25＋19.5 ＝ 86.75。", "r": "問42", "pg": 57}, {"no": 43, "ch": 4, "title": "広告費と来店客数の回帰係数", "d": 1, "n": 5, "a": "エ", "x": {"ア": "分母に y の偏差平方和（Syy ＝ 1292.875）を使った", "イ": "分母に Sxx ではなく Σx²（228）をそのまま使った", "オ": "偏差にせず Σxy / Σx² とした"}, "k": "傾きは b ＝ Sxy / Sxx（偏差積和 / x の偏差平方和）。", "r": "問43", "pg": 58}, {"no": 44, "ch": 4, "title": "部屋の広さと家賃の切片", "d": 1, "n": 5, "a": "ア", "x": {"ウ": "b x̄ を計算したところで止めた", "エ": "x̄ を掛け忘れ，ȳ － b とした", "オ": "b x̄ を引かずに足した"}, "k": "回帰直線は点 (x̄, ȳ) を通るので，a ＝ ȳ － b x̄。b x̄ ＝ 1.85 × 28.4 ＝ 52.54。", "r": "問44", "pg": 58}, {"no": 45, "ch": 4, "title": "タクシー料金の予測値", "d": 1, "n": 5, "a": "エ", "x": {"ア": "切片 410 を足さずに引いた（318 × 6.5 － 410）", "イ": "切片 410 を足し忘れた", "ウ": "距離の端数 0.5 km を切り捨てて x ＝ 6 で計算した", "オ": "切片と傾きを取り違え，318 ＋ 410 × 6.5 とした"}, "k": "x ＝ 6.5 を代入する。318 × 6.5 ＝ 2067，予測値 ＝ 410 ＋ 2067 ＝ 2477（円）。切片 410 を足し忘れないこと。", "r": "問45", "pg": 58}, {"no": 46, "ch": 4, "title": "英単語テストの残差", "d": 1, "n": 5, "a": "ア", "x": {"ウ": "引く順番を逆にし，予測値 － 実際の値とした", "エ": "実際の値から切片だけを引いた", "オ": "予測値そのものを答えた"}, "k": "予測値は 31.2 ＋ 0.84 × 45 ＝ 31.2 ＋ 37.8 ＝ 69.0（点）。", "r": "問46", "pg": 59}, {"no": 47, "ch": 4, "title": "スマホ使用時間と睡眠時間の決定係数", "d": 1, "n": 5, "a": "イ", "x": {"ア": "2乗を忘れ，1 から相関係数の絶対値を引いた（1－|r|）", "ウ": "1 － r²（説明できない割合）を答えた", "エ": "相関係数の絶対値をそのまま答えた", "オ": "2乗ではなく平方根をとった"}, "k": "単回帰の決定係数は相関係数の2乗に等しい。R² ＝ (－0.64)² ＝ 0.4096 ≒ 0.41。", "r": "問47", "pg": 59}, {"no": 48, "ch": 4, "title": "気温とアイス販売数の予測増加量", "d": 1, "n": 5, "a": "オ", "x": {"ア": "増加量に切片 －38.5 まで足してしまった", "イ": "1℃ あたりの増加量（傾き）のまま答えた", "ウ": "傾きに 3 を掛けずに足した"}, "k": "予測値の増加量は（傾き）×（x の増加量）で求まり，切片は関係しない。6.8 × 3 ＝ 20.4（個）。", "r": "問48", "pg": 59}, {"no": 49, "ch": 4, "title": "模試の数学と物理の回帰係数", "d": 2, "n": 5, "a": "ア", "x": {"イ": "相関係数をそのまま傾きとした", "ウ": "相関係数を掛け忘れ，sy / sx だけにした", "エ": "標準偏差の比を逆にし，r × sx / sy とした", "オ": "相関係数を掛けるところを，相関係数で割った"}, "k": "傾きは b ＝ r × sy / sx（sy は y の標準偏差，sx は x の標準偏差）。", "r": "問49", "pg": 60}, {"no": 50, "ch": 4, "title": "運動時間と心拍数：逆向きの回帰", "d": 2, "n": 5, "a": "オ", "x": {"ア": "共分散と y の分散を分子分母逆にした（21.6 / (－5.4)）", "イ": "y を x で説明する回帰の傾き（共分散 / x の分散）を答えた", "ウ": "y を x で説明する回帰の傾きの逆数をとった", "エ": "相関係数（共分散 / 標準偏差の積）を答えた"}, "k": "x を y で説明する回帰では，説明する側が y なので，傾きは d ＝ (x と y の共分散) / (y の分散) ＝ －5.4 / 21.6 ＝ －0.25。", "r": "問50", "pg": 60}, {"no": 51, "ch": 4, "title": "工場の電力使用量の決定係数", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "残差平方和 / 全平方和（説明できなかった割合）を答えた", "エ": "決定係数の平方根（相関係数の絶対値）を答えた"}, "k": "決定係数 R² ＝ 1 － (残差平方和) / (全平方和)。452.6 / 1840 ＝ 0.2459… なので R² ＝ 1 － 0.2459… ＝ 0.7540… ≒ 0.75。", "r": "問51", "pg": 60}, {"no": 52, "ch": 4, "title": "ミニトマトの残差平方和", "d": 2, "n": 5, "a": "オ", "x": {"ア": "残差の合計を2乗した（合計が 0 なので 0 になる）", "イ": "残差平方和をデータ数 5 で割った", "ウ": "残差平方和を n－2 ＝ 3 で割った", "エ": "残差を2乗せず絶対値の和をとった"}, "k": "予測値は 12.0 ＋ 2.5x より，株1から順に 17.0，22.0，24.5，29.5，32.0。", "r": "問52", "pg": 61}, {"no": 53, "ch": 4, "title": "移動販売車の売上：単位の変換", "d": 2, "n": 5, "a": "エ", "x": {"ア": "1000 倍ではなく 1000 で割った", "イ": "傾きだけ 1000 倍し，切片をそのままにした", "ウ": "切片だけ 1000 倍し，傾きをそのままにした", "オ": "傾きにさらに 1000 倍を重ねた（Sxy と Syy を取り違えて 1000² 倍と考えた）"}, "k": "y を 1000 倍すると y の偏差も 1000 倍になるので，傾き b ＝ Sxy / Sxx は 1000 倍になり，切片 a ＝ ȳ － b x̄ も 1000 倍になる。", "r": "問53", "pg": 61}, {"no": 54, "ch": 4, "title": "会員数の対数回帰", "d": 3, "n": 5, "a": "エ", "x": {"ア": "1年分の倍率 e^0.086 のまま答えた", "イ": "3乗でなく2乗した（2年分の倍率）", "ウ": "「1年で 8.6% 増」を単純に足し合わせ，1 ＋ 3 × 0.086 とした", "オ": "倍率を3乗せず 3 倍した"}, "k": "x が 3 増えると log y の予測値は 0.086 × 3 ＝ 0.258 増える。", "r": "問54", "pg": 61}, {"no": 55, "ch": 4, "title": "父と息子の身長：平均への回帰", "d": 3, "n": 5, "a": "オ", "x": {"ア": "父の身長の情報を使わず，息子の平均身長のまま答えた", "イ": "予測の基準を息子の平均でなく父の平均 171.2 にした", "ウ": "標準偏差の比を逆にし，傾きを r × sx / sy とした", "エ": "標準偏差の比を無視し，傾きを相関係数 0.48 とした"}, "k": "父の身長を標準化すると z ＝ (183.0 － 171.2) / 5.8 ＝ 11.8 / 5.8 ＝ 2.034…。", "r": "問55", "pg": 62}, {"no": 56, "ch": 4, "title": "読書時間の欠けた値を回帰直線から逆算", "d": 3, "n": 5, "a": "エ", "x": {"ア": "合計を人数 6 ではなく 5 で求めた（5 × 16.5 － 78）", "イ": "読める5人の読書時間の平均をそのまま答えた", "ウ": "x の平均 x̄ をそのまま答えた", "オ": "ȳ から切片を引かずに足した（(42.95 ＋ 8.3) / 2.1 を x̄ とした）"}, "k": "最小二乗法の回帰直線は必ず点 (x̄, ȳ) を通るので，42.95 ＝ 8.3 ＋ 2.1 x̄。", "r": "問56", "pg": 62}, {"no": 57, "ch": 5, "title": "語学ができる社員の割合", "d": 1, "n": 5, "a": "ウ", "x": {"ア": "独立と思い込み P(A) × P(B) を計算した（積事象の確率を求めてしまった）", "イ": "両方できる人を2回引き，「ちょうど一方だけ」の確率を求めた", "エ": "どちらもできない確率 1 － P(A∪B) を答えた", "オ": "両方できる人の重なりを引き忘れた"}, "k": "英語ができる事象を A，中国語ができる事象を B とすると，P(A∪B) ＝ P(A) ＋ P(B) － P(A∩B) ＝ 0.42 ＋ 0.15 － 0.08 ＝ 0.49。", "r": "問57", "pg": 63}, {"no": 58, "ch": 5, "title": "3つの信号がすべて青", "d": 1, "n": 5, "a": "イ", "x": {"ア": "青でない確率 0.4，0.55，0.3 の積（すべて青でない確率）を求めた", "ウ": "3つの確率の平均をとった", "エ": "余事象（少なくとも1か所は青でない確率）を答えた", "オ": "少なくとも1か所で青に当たる確率を答えた"}, "k": "独立な事象がすべて起こる確率は，それぞれの確率の積になる。0.6 × 0.45 × 0.7 ＝ 0.27 × 0.7 ＝ 0.189。", "r": "問58", "pg": 63}, {"no": 59, "ch": 5, "title": "スポーツジムのヨガとプール", "d": 1, "n": 5, "a": "ウ", "x": {"ア": "P(A)P(B) ＝ 0.25×0.40 を計算した（独立を仮定した積）", "イ": "P(A∩B) をそのまま答えた", "エ": "分母を P(A) にした（P(B | A) を求めた）", "オ": "1－P(A | B) を答えた"}, "k": "条件付き確率の定義 P(A | B) ＝ P(A∩B) / P(B) を使う。P(A | B) ＝ 0.14 / 0.40 ＝ 0.35。", "r": "問59", "pg": 63}, {"no": 60, "ch": 5, "title": "記念写真で2人が隣り合う", "d": 1, "n": 5, "a": "エ", "x": {"イ": "まとまりの中の AB と BA の2通りを掛け忘れた（24 / 120）", "オ": "隣り合わない確率（余事象）を答えた"}, "k": "5人の並び方は全部で 5! ＝ 120 通り。A と B をひとまとまりと考えると，4つのものの並び方は 4! ＝ 24 通り，まとまりの中の A と B の順（AB と BA）が 2 通りなので，隣り合う並び方は 24×2 ＝ 48 通り。", "r": "問60", "pg": 64}, {"no": 61, "ch": 5, "title": "2台のプリンターの故障", "d": 1, "n": 5, "a": "イ", "x": {"ア": "両方とも故障する確率 P(A∩B) を答えた", "ウ": "排反と取り違えて P(A)＋P(B) とした", "エ": "どちらも故障しない確率（余事象）を答えた", "オ": "1－P(A∩B)（両方同時には故障しない確率）を答えた"}, "k": "独立なので P(A∩B) ＝ P(A)P(B) ＝ 0.15×0.24 ＝ 0.036。", "r": "問61", "pg": 64}, {"no": 62, "ch": 5, "title": "スポーツジムの退会者の内訳", "d": 2, "n": 5, "a": "オ", "x": {"ア": "分母を全体 225 人にし，P(休日∩退会) ＝ 37 / 225 を求めた", "イ": "全体に占める退会者の割合 P(退会) ＝ 71 / 225 を答えた", "ウ": "条件を逆にし，P(退会 | 休日) ＝ 37 / 95 を求めた", "エ": "全体に占める休日コースの割合 P(休日) ＝ 95 / 225 を答えた"}, "k": "条件「退会」がついているので，分母は退会した会員の人数 34 ＋ 37 ＝ 71 人。", "r": "問62", "pg": 64}, {"no": 63, "ch": 5, "title": "電池を2個続けて取り出す", "d": 2, "n": 5, "a": "ア", "x": {"イ": "取り出した電池を戻す（復元）と考えて (5 / 24)² とした", "ウ": "2回目の分母だけ減らし，分子を5のままにした", "エ": "順序を2通りと考えて2倍した", "オ": "1個目が不良品で2個目が良品の確率を計算した"}, "k": "乗法定理 P(A∩B) ＝ P(A)P(B | A) を使う。1個目が不良品の確率は 5 / 24。", "r": "問63", "pg": 65}, {"no": 64, "ch": 5, "title": "2つの工場の充電ケーブルの不良率", "d": 2, "n": 5, "a": "イ", "x": {"ア": "工場 A の分（0.65×1.8）だけを計算し，工場 B の分を足し忘れた", "ウ": "生産比率を無視して不良率を単純平均した", "エ": "生産比率と不良率の組み合わせを逆にした", "オ": "2つの不良率をそのまま足した"}, "k": "全確率の定理 P(不良) ＝ P(A)P(不良 | A)＋P(B)P(不良 | B) を使う。", "r": "問64", "pg": 65}, {"no": 65, "ch": 5, "title": "朝食と運動習慣は独立か", "d": 2, "n": 5, "a": "イ", "x": {"ア": "引き算の順序を逆にした（P(A)P(B)－P(A∩B)）", "ウ": "P(A | B)－P(A) ＝ 0.26 / 0.35－0.64 を計算した", "エ": "P(A)P(B) を求めたところで止めた", "オ": "P(A∪B) ＝ P(A)＋P(B)－P(A∩B) を計算した"}, "k": "P(A)P(B) ＝ 0.64×0.35 ＝ 0.224。P(A∩B)－P(A)P(B) ＝ 0.26－0.224 ＝ 0.036。", "r": "問65", "pg": 65}, {"no": 66, "ch": 5, "title": "福引きで当たりがちょうど2本", "d": 2, "n": 5, "a": "オ", "x": {"ア": "はずれ1本の選び方 8C1 を掛け忘れた（6 / 220）", "イ": "分子は組合せ（48通り）なのに，分母に順列 12×11×10 を使った", "ウ": "当たり・当たり・はずれの順に引く場合だけを数え，並び順の3通りを掛け忘れた", "エ": "3本引くのに 12C2 を分母にした"}, "k": "3本の引き方は全部で 12C3 ＝ (12×11×10) / (3×2×1) ＝ 220 通り。", "r": "問66", "pg": 66}, {"no": 67, "ch": 5, "title": "輪投げで3回中2回以上成功", "d": 2, "n": 5, "a": "エ", "x": {"ア": "「1回以下」の確率（余事象）を答えた", "イ": "3回とも成功する場合だけを数えた", "ウ": "ちょうど2回成功する場合だけを数えた", "オ": "「少なくとも1回」と取り違え，1－(全部失敗) とした"}, "k": "「ちょうど3回」と「ちょうど2回」に分ける。3回とも成功：0.6×0.7×0.8 ＝ 0.336。", "r": "問67", "pg": 66}, {"no": 68, "ch": 5, "title": "レアアイテムが出るまでの回数", "d": 3, "n": 5, "a": "エ", "x": {"ア": "確率を足し算で考え，0.9 / 0.15 ＝ 6 とした", "イ": "目標を 0.8 と読み違えた（0.85^n ≦ 0.2 となる最小回数）", "ウ": "0.1 をまたぐ手前の回数（1 － 0.85^14 ＝ 0.897…）を答えた", "オ": "目標を 0.95 と読み違えた"}, "k": "n 回とも出ない確率は 0.85^n なので，少なくとも1回出る確率は 1 － 0.85^n。これが 0.9 以上になるには 0.85^n ≦ 0.1 が必要。", "r": "問68", "pg": 66}, {"no": 69, "ch": 5, "title": "簡易検査の陽性的中率", "d": 3, "n": 5, "a": "ウ", "x": {"ア": "「感染していて陽性」の同時確率 0.018 で止めた", "イ": "陽性になる確率 P(陽性) を答えた", "エ": "感度 P(陽性 | 感染) と P(感染 | 陽性) を取り違えた", "オ": "有病率を無視して 0.90 / (0.90＋0.05) とした"}, "k": "ベイズの定理を使う。感染していて陽性になる確率は 0.02×0.90 ＝ 0.018。", "r": "問69", "pg": 67}, {"no": 70, "ch": 5, "title": "迷惑メールフィルタ", "d": 3, "n": 5, "a": "エ", "x": {"ア": "同時確率 P(迷惑∩当選) ＝ 0.12 で止めた", "イ": "「当選」を含む確率 P(当選) を答えた", "ウ": "P(当選 | 迷惑) と P(迷惑 | 当選) を取り違えた", "オ": "迷惑メールの割合30%を無視して 0.40 / (0.40＋0.03) とした"}, "k": "ベイズの定理を使う。迷惑メールで「当選」を含む確率は 0.30×0.40 ＝ 0.12。", "r": "問70", "pg": 67}, {"no": 71, "ch": 5, "title": "5人の中に誕生月が同じ人がいる確率", "d": 3, "n": 5, "a": "オ", "x": {"ア": "特定の1人と誕生月が同じ人が残り4人の中にいる確率 1－(11 / 12)⁴ を求めた", "イ": "余事象（全員の誕生月が異なる確率）のまま答えた", "エ": "10組の2人が独立に一致しないと誤って 1－(11 / 12)¹⁰ とした"}, "k": "余事象「5人の誕生月がすべて異なる」を考える。1人目は何月でもよく，2人目は残り11か月，3人目は10か月，4人目は9か月，5人目は8か月なので，すべて異なる確率は (12×11×10×9×8) / 12⁵ ＝ 95040 / 248832 ＝ 0.38194…。", "r": "問71", "pg": 67}, {"no": 72, "ch": 6, "title": "1日に受け取る宅配便の個数", "d": 1, "n": 5, "a": "ウ", "x": {"ア": "期待値をさらに値の個数5で割った", "イ": "中央値（累積確率が初めて0.5を超える値）を答えた", "エ": "確率を無視して値 0〜4 の単純平均をとった", "オ": "x² × 確率の和 E[X²] を計算した"}, "k": "E[X] ＝ Σ x × P(X ＝ x) ＝ 0×0.35＋1×0.30＋2×0.20＋3×0.10＋4×0.05 ＝ 0＋0.30＋0.40＋0.30＋0.20 ＝ 1.20。", "r": "問72", "pg": 69}, {"no": 73, "ch": 6, "title": "アルバイトの日給の標準偏差", "d": 1, "n": 5, "a": "ア", "x": {"イ": "分散 1.44 に a を掛けた（a² も平方根も使わなかった）", "ウ": "標準偏差に交通費 500 まで足した", "エ": "交通費 500 円も時給に含め，Y ＝ (1100＋500)X と考えて 1600 × 1.2 とした", "オ": "分散に a を掛けてさらに 500 を足した"}, "k": "V[aX＋b] ＝ a²V[X] なので，V[Y] ＝ 1100²×1.44 ＝ 1210000×1.44 ＝ 1742400。", "r": "問73", "pg": 69}, {"no": 74, "ch": 6, "title": "すごろくの特殊なサイコロ", "d": 1, "n": 5, "a": "ウ", "x": {"ア": "特殊なサイコロの期待値だけを答えた", "イ": "ふつうのサイコロの期待値だけを答えた", "オ": "2個ともふつうのサイコロと考えた"}, "k": "ふつうのサイコロの期待値は (1＋2＋3＋4＋5＋6) / 6 ＝ 21 / 6 ＝ 3.5。", "r": "問74", "pg": 69}, {"no": 75, "ch": 6, "title": "ラーメン1杯の提供時間のばらつき", "d": 1, "n": 5, "a": "オ", "x": {"ア": "標準偏差の差 3.2－2.4 をとった", "イ": "分散を足すべきところを引いた（√(3.2²－2.4²)）", "ウ": "標準偏差を二乗せずにそのまま足して平方根をとった（√(2.4＋3.2)）", "エ": "2つの標準偏差を平均した"}, "k": "期待値は E[X＋Y] ＝ 7.5＋11.3 ＝ 18.8（分）。X と Y が独立なので分散は足せる：V[X＋Y] ＝ V[X]＋V[Y] ＝ 2.4²＋3.2² ＝ 5.76＋10.24 ＝ 16.00。", "r": "問75", "pg": 70}, {"no": 76, "ch": 6, "title": "スクラッチくじの期待値と参加費", "d": 1, "n": 5, "a": "ウ", "x": {"ア": "賞金に枚数を掛け忘れ，(10000＋1000＋100) / 1000－100 とした", "エ": "引き算の向きを逆にした（100－55）", "オ": "期待値 55 円のまま参加費を引き忘れた"}, "k": "賞金の総額は 10000×2＋1000×20＋100×150 ＝ 20000＋20000＋15000 ＝ 55000 円。", "r": "問76", "pg": 70}, {"no": 77, "ch": 6, "title": "標本平均の標準偏差", "d": 1, "n": 5, "a": "イ", "x": {"ア": "σ を √n でなく n で割った（6 / 25）", "ウ": "標準偏差でなく分散 σ² / n を答えた", "エ": "1本の標準偏差のままにした", "オ": "σ² を √n で割った"}, "k": "独立同分布の平均 X̄ について，E[X̄] ＝ μ ＝ 250，V[X̄] ＝ σ² / n ＝ 6² / 25 ＝ 36 / 25 ＝ 1.44。", "r": "問77", "pg": 70}, {"no": 78, "ch": 6, "title": "屋台の利益の期待値", "d": 1, "n": 5, "a": "イ", "x": {"エ": "固定費を引き忘れた（売上の期待値）", "オ": "固定費を引かずに足した"}, "k": "期待値の線形性 E[aX ＋ b] ＝ aE[X] ＋ b を使う。E[Y] ＝ 500 × E[X] － 12000 ＝ 500 × 84 － 12000 ＝ 42000 － 12000 ＝ 30000 円。", "r": "問78", "pg": 71}, {"no": 79, "ch": 6, "title": "少年サッカーチームの得点の分散", "d": 2, "n": 5, "a": "ア", "x": {"イ": "期待値 E[X] を答えた", "ウ": "E[X²]－E[X] と，E[X] を2乗せずに引いた", "エ": "(E[X])² を答えた", "オ": "E[X²] で止め，(E[X])² を引き忘れた"}, "k": "まず E[X] ＝ 0×0.15＋1×0.30＋2×0.35＋3×0.20 ＝ 0.30＋0.70＋0.60 ＝ 1.60。", "r": "問79", "pg": 71}, {"no": 80, "ch": 6, "title": "問い合わせ電話の件数と未知の確率", "d": 2, "n": 5, "a": "イ", "x": {"ア": "確率を無視して値 0〜4 の単純平均をとった", "エ": "X＝0 の確率を除き，残りの確率の合計 0.9 で割り直した"}, "k": "確率の合計は1なので 0.10＋p＋0.30＋2p＋0.15 ＝ 1，すなわち 0.55＋3p ＝ 1，p ＝ 0.45 / 3 ＝ 0.15。", "r": "問80", "pg": 71}, {"no": 81, "ch": 6, "title": "パンの焼き上がり時間の分散", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "(b－a) を2乗し忘れて 9 / 12 とした", "イ": "標準偏差 √6.75 を答えた", "エ": "12 でなく 4 で割った（範囲の半分の2乗）", "オ": "12 でなく 3 で割った（U(0, b－a) の E[X²] ＝ (b－a)² / 3 と混同した）"}, "k": "一様分布 U(a, b) の期待値は (a＋b) / 2，分散は (b－a)² / 12。期待値は (22＋31) / 2 ＝ 26.5（分）。", "r": "問81", "pg": 71}, {"no": 82, "ch": 6, "title": "2資産に半分ずつ投資したときのリスク", "d": 2, "n": 5, "a": "ア", "x": {"イ": "共分散の項の 2 倍を忘れた（25 ＋ 56.25 － 7.5）", "ウ": "共分散の項を入れなかった", "エ": "共分散の符号を正として足した", "オ": "係数 0.5 を2乗しなかった"}, "k": "共分散が負なので，2資産に分けると片方だけより全体のばらつきが小さくなる（分散投資の効果）。", "r": "問82", "pg": 72}, {"no": 83, "ch": 6, "title": "保険の支払額の標準偏差", "d": 2, "n": 5, "a": "ア", "x": {"イ": "(E[X])² でなく E[X] を引いた（√(55 － 1.5)）", "ウ": "E[X²] から (E[X])² を引き忘れた", "エ": "確率を無視して，3つの値 50，10，0 をそのまま並べたデータの標準偏差を求めた", "オ": "平方根を取らず分散のまま答えた"}, "k": "E[X] ＝ 50 × 0.02 ＋ 10 × 0.05 ＋ 0 × 0.93 ＝ 1 ＋ 0.5 ＝ 1.5。", "r": "問83", "pg": 72}, {"no": 84, "ch": 6, "title": "窓口の待ち時間（指数分布）", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "パラメータ λ ＝ 0.25 をそのまま期待値とした", "エ": "P(X ≦ 6) ＝ 1 － e^(－1.5) と取り違えた", "オ": "分散 1/λ² ＝ 16 を期待値とした"}, "k": "指数分布 f(x) ＝ λe^(－λx) の期待値は 1/λ。λ ＝ 0.25 なので E[X] ＝ 1 / 0.25 ＝ 4 分。", "r": "問84", "pg": 72}, {"no": 85, "ch": 6, "title": "確率密度関数 f(x)＝2x の期待値", "d": 3, "n": 5, "a": "イ", "x": {"ア": "係数2を掛け忘れて ∫₀¹ x² dx ＝ 1 / 3 とした", "ウ": "期待値でなく中央値（x² ＝ 0.5 となる x ＝ 1 / √2）を求めた", "オ": "x を掛け忘れて ∫₀¹ 2x dx ＝ 1（全確率）を計算した"}, "k": "連続型の期待値は E[X] ＝ ∫ x f(x) dx。E[X] ＝ ∫₀¹ x×2x dx ＝ ∫₀¹ 2x² dx ＝ 2×[x³ / 3]₀¹ ＝ 2×1 / 3 ＝ 2 / 3 ＝ 0.6666… なので 0.667。", "r": "問85", "pg": 73}, {"no": 86, "ch": 6, "title": "混雑度の分散（確率密度関数）", "d": 3, "n": 5, "a": "ア", "x": {"イ": "一様分布 U(0, 1) の分散 1/12 と混同した", "ウ": "分散でなく標準偏差 √(1/18) を答えた", "エ": "E[X] を一様分布と同じ 1/2 として 1/2 － 1/4 とした", "オ": "E[X²] ＝ 1/2 をそのまま分散とした"}, "k": "E[X] ＝ ∫(0→1) x × 2x dx ＝ ∫(0→1) 2x² dx ＝ 2/3。", "r": "問86", "pg": 73}, {"no": 87, "ch": 7, "title": "くじ付き自販機で2回当たる確率", "d": 1, "n": 5, "a": "イ", "x": {"ア": "組合せの数 5C2 を掛け忘れた", "ウ": "外れの回数を 3 でなく 2 とした（0.8²）", "エ": "外れの確率 0.8³ を掛け忘れた", "オ": "P(X ≦ 2) を計算した"}, "k": "X は二項分布 B(5, 0.2) に従う。P(X ＝ 2) ＝ 5C2 × 0.2² × 0.8³ ＝ 10 × 0.04 × 0.512 ＝ 0.2048 なので 0.205。", "r": "問87", "pg": 74}, {"no": 88, "ch": 7, "title": "発芽する種の数の分散", "d": 1, "n": 5, "a": "ウ", "x": {"ア": "n を掛け忘れた（p(1 － p) のまま）", "イ": "分散でなく標準偏差 √5.1 を答えた", "エ": "1 － p の代わりに p を掛けた（np²）", "オ": "期待値 np を答えた"}, "k": "X は二項分布 B(40, 0.85) に従う。期待値 E[X] ＝ np ＝ 40 × 0.85 ＝ 34。", "r": "問88", "pg": 74}, {"no": 89, "ch": 7, "title": "ホット飲料がちょうど3本売れる確率", "d": 1, "n": 5, "a": "ア", "x": {"イ": "k ＝ 2 で計算した（P(X ＝ 2)）", "ウ": "3! ＝ 6 でなく 3 で割った", "エ": "P(X ＝ 3) でなく P(X ≧ 3) を計算した", "オ": "P(X ≦ 3) を計算した"}, "k": "ポアソン分布の確率は P(X ＝ k) ＝ e^(－λ) × λ^k / k!。", "r": "問89", "pg": 74}, {"no": 90, "ch": 7, "title": "パンク修理が1件以上ある確率", "d": 1, "n": 5, "a": "オ", "x": {"ア": "P(X ＝ 0) を答えた", "イ": "0件と1件の両方を引いた（P(X ≧ 2)）", "ウ": "P(X ＝ 1) ＝ 0.3012 × 1.2 を答えた", "エ": "1 から P(X ＝ 1) を引いた"}, "k": "「1件以上」は余事象「0件」を使う。P(X ＝ 0) ＝ e^(－1.2) × 1.2⁰ / 0! ＝ 0.3012。", "r": "問90", "pg": 75}, {"no": 91, "ch": 7, "title": "握力が45 kgを超える割合", "d": 1, "n": 5, "a": "ア", "x": {"イ": "z を四捨五入せず 1.16 に切り捨てて付表を引いた", "ウ": "両側の確率として2倍した", "エ": "付表を 0 から z までの確率と誤解して 0.5 から引いた", "オ": "1 から引いて P(X ≦ 45) を求めた"}, "k": "標準化すると z ＝ (45 － 38) / 6 ＝ 7 / 6 ＝ 1.1666… なので 1.17。付表から Q(1.17) ＝ 0.1210。", "r": "問91", "pg": 75}, {"no": 92, "ch": 7, "title": "模試で上位5%に入る点数", "d": 1, "n": 5, "a": "ウ", "x": {"ア": "平均から引いて下位5%の点を求めた", "イ": "上側10%の点 1.28 を使った", "エ": "両側5%の 1.96（上側2.5%）を使った", "オ": "上側1%の点 2.33 を使った"}, "k": "上側確率 0.05 のパーセント点は付表2より z ＝ 1.645。", "r": "問92", "pg": 75}, {"no": 93, "ch": 7, "title": "不良品が1個以下である確率", "d": 2, "n": 5, "a": "オ", "x": {"ア": "1 から引いて P(X ≧ 2) を求めた", "イ": "P(X ＝ 1) だけを答えた", "ウ": "P(X ＝ 0) だけを答えた", "エ": "P(X ＝ 1) で 20C1 ＝ 20 を掛け忘れた"}, "k": "X は B(20, 0.03) に従う。P(X ＝ 0) ＝ 0.97^20 ＝ 0.5438。", "r": "問93", "pg": 76}, {"no": 94, "ch": 7, "title": "20分間に注文が来ない確率", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "λ を換算せず1時間の平均 3 のまま計算した", "イ": "λ ＝ 1 で P(X ＝ 2) を計算した", "エ": "1 から引いて「1件以上」の確率を求めた", "オ": "λ ＝ 3 のまま，さらに 1 から引いた"}, "k": "20分は1時間の 20/60 ＝ 1/3 なので，20分間の件数の平均は λ ＝ 3 × 1/3 ＝ 1。", "r": "問94", "pg": 76}, {"no": 95, "ch": 7, "title": "配送ミスの件数（ポアソン近似）", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "P(X ＝ 0) だけを答えた", "イ": "P(X ＝ 1) だけを答えた", "エ": "1 から引いて P(X ≧ 2) を求めた", "オ": "P(X ≦ 2) を計算した"}, "k": "n が大きく p が小さいので，B(500, 0.004) を平均 λ ＝ np ＝ 500 × 0.004 ＝ 2 のポアソン分布 Po(2) で近似する。", "r": "問95", "pg": 76}, {"no": 96, "ch": 7, "title": "弁当の重さが範囲内に入る割合", "d": 2, "n": 5, "a": "オ", "x": {"ア": "両端を同じ側の区間と考えて Q(1.33) － Q(2.00) とした", "イ": "範囲の外側（両端の合計）を答えた", "ウ": "420 g〜450 g の片側だけ（0.5－Q(2.00)）を答えた", "エ": "下側の外れ Q(1.33) を上側にも使い，1－2×Q(1.33) とした"}, "k": "標準化すると z1 ＝ (400 － 420) / 15 ＝ －1.333… → －1.33，z2 ＝ (450 － 420) / 15 ＝ 2.00。", "r": "問96", "pg": 77}, {"no": 97, "ch": 7, "title": "ペットボトル飲料の規格外率", "d": 2, "n": 5, "a": "オ", "x": {"ア": "下限側の外れだけを答えた", "イ": "上限側と下限側の外れを足さずに引いた", "ウ": "下限側の値を両側に使って2倍した", "エ": "上限側の外れだけを答えた"}, "k": "下限側 z ＝ (497 － 502) / 2.5 ＝ －2.00，上限側 z ＝ (506 － 502) / 2.5 ＝ 1.60。", "r": "問97", "pg": 77}, {"no": 98, "ch": 7, "title": "調理と配達の合計時間が50分を超える確率", "d": 3, "n": 5, "a": "イ", "x": {"ウ": "標準偏差をそのまま足して 7 とした（z ＝ 1.00）", "エ": "分散 25 を標準偏差として割った（z ＝ 0.28）", "オ": "1 から引いて 50 分以下の確率を求めた"}, "k": "X ＋ Y の平均は 25 ＋ 18 ＝ 43，分散は独立なので 4² ＋ 3² ＝ 16 ＋ 9 ＝ 25，標準偏差は √25 ＝ 5。", "r": "問98", "pg": 77}, {"no": 99, "ch": 7, "title": "アンケートの賛成者数（正規近似）", "d": 3, "n": 5, "a": "ア", "x": {"イ": "指示に反して連続修正（134.5）を行った", "ウ": "分散を np(1 － p) でなく np ＝ 120 とした", "エ": "分散 84 を標準偏差として割った（z ＝ 0.18）", "オ": "1 から引いて P(X ＜ 135) を求めた"}, "k": "平均 np ＝ 400 × 0.3 ＝ 120，分散 np(1 － p) ＝ 400 × 0.3 × 0.7 ＝ 84，標準偏差 √84 ＝ 9.165…。", "r": "問99", "pg": 78}, {"no": 100, "ch": 7, "title": "平均がずれた袋詰め機の標準偏差の上限", "d": 3, "n": 5, "a": "オ", "x": {"ア": "下限までの距離 3.5 の代わりに，平均の変化量 100－98.5 ＝ 1.5 を使った", "イ": "上側0.5%の点 2.576 を使った", "ウ": "上側1%の点 2.33 を使った", "エ": "両側5%の 1.96 を使った"}, "k": "P(X ＜ 95) ≦ 0.05 となればよい。標準化すると P(Z ＜ (95 － 98.5) / σ) ≦ 0.05。", "r": "問100", "pg": 78}];
+  var LABELS = ["ア", "イ", "ウ", "エ", "オ", "カ", "キ", "ク", "ケ", "コ"];
+  var U = CFG.unit;
+  // v1 と同じキー・形式（答え：{問の通し番号: 記号}）。v2 で足す記録は別キー（CFG.key2）：
+  //   lr … 前回の答え合わせの結果（1 正解／0 不正解／-1 未回答。「間違えた問題だけ」に使う）
+  //   j  … 判定済みの問 {問番号: 答え合わせした時の答え（未回答は ""）}。今の答えが同じ問だけ ○×・学びの欄を出す
+  //   retry … 解き直し中の問番号の並び、rounds … 周回の記録
+  var answers = {}, times = {}, st = { lr: {}, retry: null, rounds: [], j: {} };
+  var view = 0;
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v && typeof v === "object" ? v : d; } catch (e) { return d; } }
+  answers = load(CFG.key, {});
+  if (CFG.keyT) times = load(CFG.keyT, {});
+  st = load(CFG.key2, st);
+  if (!st.lr) st.lr = {};
+  if (!st.rounds) st.rounds = [];
+  if (!st.j || typeof st.j !== "object") st.j = {};
+  function save() {
+    try {
+      localStorage.setItem(CFG.key, JSON.stringify(answers));
+      if (CFG.keyT) localStorage.setItem(CFG.keyT, JSON.stringify(times));
+      localStorage.setItem(CFG.key2, JSON.stringify(st));
+    } catch (e) {}
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); }
+  // べき乗 x^n を上付き文字に（本の build_epub.py の SUP_RE と同じ書き方。小数の指数 e^－1.5 も）
+  var SUP = /\^(\([^)]*\)|（[^）]*）|－?[0-9A-Za-zρ]+(?:\.[0-9]+)?)/g;
+  function rich(s) { return esc(s).replace(SUP, function (_, x) { return "<sup>" + x.replace(/^[(（]|[)）]$/g, "") + "</sup>"; }); }
+  // 要点の頭の見出し：「考え方：」は外す、「速解き：」は小見出し
+  function pointHtml(k) {
+    if (k.indexOf("考え方：") === 0) return rich(k.slice(4));
+    if (k.indexOf("速解き：") === 0) return "<span class=\"kh\">速解き</span>" + rich(k.slice(4));
+    return rich(k);
+  }
+  function fmt(t, o) { return t.replace(/\{(\w+)\}/g, function (_, k) { return o[k] === undefined ? "" : o[k]; }); }
+  function $(id) { return document.getElementById(id); }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 
-  var root = document.getElementById("chapters");
-  var rows = {};
-  CHAPTERS.forEach(function (name, ci) {
-    var sec = document.createElement("section"); sec.className = "ch"; sec.dataset.ch = ci + 1;
+  var CH = CFG.chapters.map(function (x) { return x.c; });
+  var CHN = {}; CFG.chapters.forEach(function (x) { CHN[x.c] = x.name; });
+  var byNo = {}; DATA.forEach(function (p) { byNo[p.no] = p; });
+  var total = DATA.length;
+  if (CFG.sticky) document.body.classList.add("sticky");
+
+  var tabs = $("tabs");
+  if (CFG.tabs) {
+    tabs.hidden = false;
+    tabs.innerHTML = "<button data-view=\"0\" aria-pressed=\"true\">全" + U + "</button>" + CH.map(function (c) { return "<button data-view=\"" + c + "\" aria-pressed=\"false\">第" + c + U + "</button>"; }).join("");
+  }
+
+  var root = $("chapters");
+  var rows = {}, secs = {};
+  CH.forEach(function (c) {
+    var sec = document.createElement("section"); sec.className = "ch"; sec.dataset.ch = c; secs[c] = sec;
     var h = document.createElement("h2");
-    h.innerHTML = "<span>第" + (ci + 1) + "章　" + name + "</span><span><span class=\"chscore\" id=\"chscore" + (ci + 1) + "\"></span> <button class=\"chcheck\" data-ch=\"" + (ci + 1) + "\">この章を答え合わせ</button> <button class=\"chreset\" data-ch=\"" + (ci + 1) + "\">章をクリア</button></span>";
+    h.innerHTML = "<span>" + esc(fmt(CFG.secHead, { c: c, name: CHN[c] })) + "</span><span><span class=\"chscore\" id=\"chscore" + c + "\"></span> <button class=\"chcheck\" data-ch=\"" + c + "\">この" + U + "を答え合わせ</button> <button class=\"chreset\" data-ch=\"" + c + "\">" + U + "をクリア</button></span>";
     sec.appendChild(h);
-    DATA.filter(function (p) { return p.ch === ci + 1; }).forEach(function (p) {
-      var row = document.createElement("div"); row.className = "row"; row.id = "q" + p.no;
+    if (CFG.summary) { var sm = document.createElement("div"); sm.className = "sum"; sm.id = "sum" + c; sec.appendChild(sm); }
+    DATA.filter(function (p) { return p.ch === c; }).forEach(function (p) {
+      var row = document.createElement("div"); row.className = "row" + (CFG.timer ? " tmrow" : ""); row.id = "q" + p.no;
       var stars = "★".repeat(p.d) + "☆".repeat(3 - p.d);
+      var aria = fmt(CFG.ariaLabel, p);
       var ch = LABELS.slice(0, p.n).map(function (l) {
-        return "<button data-no=\"" + p.no + "\" data-l=\"" + l + "\" aria-pressed=\"false\" aria-label=\"問" + p.no + " " + l + "\">" + l + "</button>";
+        return "<button data-no=\"" + p.no + "\" data-l=\"" + l + "\" aria-pressed=\"false\" aria-label=\"" + esc(aria) + " " + l + "\">" + l + "</button>";
       }).join("");
-      row.innerHTML = "<div class=\"no\">問" + p.no + "</div><div class=\"ttl\">" + p.title + "<span class=\"d\">" + stars + "</span></div><div class=\"choices\">" + ch + "</div><div class=\"mark\"></div>";
+      var ttl = (p.g ? "<span class=\"d\">" + esc(p.g) + "</span> " : "") + esc(p.title) + "<span class=\"d\">" + stars + "</span>" + (CFG.timer ? "<span class=\"tp\">型：" + esc(p.tip) + "</span>" : "");
+      var tm = CFG.timer ? "<button class=\"tm\" data-tm=\"" + p.no + "\" aria-pressed=\"false\" aria-label=\"" + esc(aria) + " 目安60秒以内で解けた\">60秒以内</button>" : "";
+      row.innerHTML = "<div class=\"no\">" + esc(fmt(CFG.rowLabel, p)) + "</div><div class=\"ttl\">" + ttl + "</div><div class=\"choices\">" + ch + "</div>" + tm + "<div class=\"mark\"></div><div class=\"learn\"></div>";
       sec.appendChild(row);
       rows[p.no] = row;
     });
     root.appendChild(sec);
   });
 
+  // ---- 判定済み：答え合わせの時点の答えと今の答えが同じ問だけ（あとから答えた・変えた問は次の答え合わせまで出さない）
+  function judged(no) { return has(st.j, no) && st.j[no] === (answers[no] || ""); }
+  function anyJudged() { for (var k in st.j) if (has(st.j, k) && byNo[k]) return true; return false; }
+
+  // ---- 表示の絞り込み（章タブ・未回答だけ・間違えた問題だけ）
+  var onlyUnanswered = false;
+  function retrySet() { var s = {}; (st.retry || []).forEach(function (n) { s[n] = 1; }); return s; }
+  function visibleRow(no) { var r = rows[no]; return r && !r.hidden && !r.closest("section").hidden; }
+  function applyView() {
+    var rs = st.retry ? retrySet() : null;
+    CH.forEach(function (c) {
+      var vis = 0;
+      DATA.forEach(function (p) {
+        if (p.ch !== c) return;
+        var show = (!rs || rs[p.no]) && (!onlyUnanswered || !answers[p.no]);
+        rows[p.no].hidden = !show;
+        if (show) vis++;
+      });
+      secs[c].hidden = !(view === 0 || view === c) || (rs && vis === 0);
+    });
+    if (CFG.tabs) tabs.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", (+b.dataset.view === view) ? "true" : "false"); });
+    var nWrong = Object.keys(st.lr).filter(function (k) { return st.lr[k] === 0 && byNo[k]; }).length;
+    var br = $("btnRetry"), bn = $("retryBanner");
+    if (st.retry) {
+      br.disabled = false; br.textContent = "すべての問題を表示"; br.setAttribute("aria-pressed", "true");
+      bn.hidden = false;
+      var jn = 0, jok = 0;
+      st.retry.forEach(function (n) { if (byNo[n] && answers[n] && judged(n)) { jn++; if (answers[n] === byNo[n].a) jok++; } });
+      if (jn) {
+        bn.className = "banner done";
+        bn.textContent = "解き直し：" + jn + "問中" + jok + "問正解" + (jn < st.retry.length ? "（まだ答え合わせしていない問が" + (st.retry.length - jn) + "問）" : "") + "。"
+          + (jok < jn ? "×の問は本の解説で確かめて選び直し、もう一度答え合わせできます。" : "")
+          + "「すべての問題を表示」で全問に戻れます。";
+      } else {
+        bn.className = "banner";
+        bn.textContent = "間違えた" + st.retry.length + "問だけを表示中。解き直したら「全部を答え合わせ」。";
+      }
+    } else {
+      br.disabled = nWrong === 0; br.textContent = "間違えた問題だけ" + (nWrong ? "（" + nWrong + "問）" : ""); br.setAttribute("aria-pressed", "false");
+      bn.hidden = true;
+    }
+    var bf = $("btnFilter");
+    bf.disabled = !!st.retry;
+    bf.setAttribute("aria-pressed", onlyUnanswered ? "true" : "false");
+    bf.textContent = onlyUnanswered ? "すべて表示" : "未回答だけ表示";
+  }
+
   function render() {
     var done = 0;
     DATA.forEach(function (p) {
       var row = rows[p.no], a = answers[p.no];
       row.querySelectorAll(".choices button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.l === a ? "true" : "false"); });
+      if (CFG.timer) row.querySelector(".tm").setAttribute("aria-pressed", times[p.no] ? "true" : "false");
       row.classList.toggle("answered", !!a);
       if (a) done++;
     });
-    document.getElementById("done").textContent = done;
-    document.getElementById("fill").style.width = (done / DATA.length * 100) + "%";
-    if (document.body.classList.contains("checked")) check(true, null, true);
+    $("done").textContent = done;
+    $("fill").style.width = (done / total * 100) + "%";
+    paint();
+    applyView();
+    renderRounds();
   }
 
-  function check(silent, onlyCh, keep) {
-    if (keep) { } else if (onlyCh) { checkedChapters[onlyCh] = true; } else { CHAPTERS.forEach(function (_, i) { checkedChapters[i + 1] = true; }); }
-    var ok = 0, chOk = {}, chN = {};
+  function extra(p) {
+    if (CFG.markExtra === "back") return "　戻る章：" + p.back;
+    if (CFG.markExtra === "check_expl") return "　解説で確認してください";
+    if (CFG.markExtra === "tip_back") return "　型：" + p.tip + "　戻る章：" + p.back;
+    return "";
+  }
+  function learnHtml(p, a) {
+    var h = "";
+    var note = p.x && p.x[a];
+    if (note) h += "<p class=\"lh\">あなたが選んだ <b>" + a + "</b> は、なぜ違う？</p><p class=\"lt\">" + rich(note) + "</p>";
+    if (p.k) h += "<p class=\"lh\">正解 <b>" + p.a + "</b> の要点</p><p class=\"lt\">" + pointHtml(p.k) + "</p>";
+    h += "<p class=\"ref\">くわしい解説は本の " + esc(p.r) + (p.pg ? "（紙の本は p." + p.pg + "）" : "");
+    // Kindle 版に「解説へ飛ぶ表」がある巻（CFG.jump）は、Kindle での開き方を添える
+    if (CFG.jump && p.j) h += "<span class=\"kd\">Kindle：目次 →「解説へ飛ぶ表」→ <b>" + esc(p.j) + "</b></span>";
+    h += "</p>";
+    return h;
+  }
+
+  // ---- 判定済みの問の ○×・学びの欄・正解の印、章ごとの点数、上の点数を描く（判定は st.j だけを見る）
+  var anyJudgedCache = false;
+  function paint() {
+    anyJudgedCache = anyJudged();
+    var tot = { n: 0, ok: 0, pend: 0 }, chs = {};
+    CH.forEach(function (c) { chs[c] = { judged: false, n: 0, ok: 0, t: 0, all: 0 }; });
     DATA.forEach(function (p) {
-      var row = rows[p.no], a = answers[p.no], m = row.querySelector(".mark");
-      row.classList.remove("ok", "ng", "none");
-      if (!checkedChapters[p.ch]) { return; }
-      chN[p.ch] = (chN[p.ch] || 0) + 1; chOk[p.ch] = chOk[p.ch] || 0;
-      if (!a) { row.classList.add("none"); m.textContent = "未回答"; }
-      else if (a === p.a) { row.classList.add("ok"); m.textContent = "○ 正解"; ok++; chOk[p.ch]++; }
-      else { row.classList.add("ng"); m.textContent = "× 正解は " + p.a + "（あなたの答え：" + a + "）"; }
+      var row = rows[p.no], a = answers[p.no] || "", m = row.querySelector(".mark"), L = row.querySelector(".learn"), cs = chs[p.ch];
+      var cls = "", mt = "", lh = "";
+      cs.all++;
+      if (judged(p.no)) {
+        cs.judged = true;
+        if (!a) { cls = "none"; mt = "未回答" + extra(p); }
+        else {
+          cs.n++; tot.n++;
+          if (CFG.timer && times[p.no]) cs.t++;
+          if (a === p.a) { cls = "ok"; mt = "○ 正解"; cs.ok++; tot.ok++; }
+          else { cls = "ng"; mt = "× 正解は " + p.a + "（あなたの答え：" + a + "）" + extra(p); lh = learnHtml(p, a); }
+        }
+      } else if (a && anyJudgedCache) { tot.pend++; }
+      row.classList.toggle("ok", cls === "ok"); row.classList.toggle("ng", cls === "ng"); row.classList.toggle("none", cls === "none");
+      if (m.textContent !== mt) m.textContent = mt;
+      if (L.dataset.h !== lh) { L.innerHTML = lh; L.dataset.h = lh; }
+      row.querySelectorAll(".choices button").forEach(function (b) { b.classList.toggle("right", (cls === "ok" || cls === "ng") && b.dataset.l === p.a); });
     });
-    var checkedN = 0;
-    CHAPTERS.forEach(function (_, i) { var el = document.getElementById("chscore" + (i + 1)); if (checkedChapters[i + 1]) { el.textContent = chOk[i + 1] + "/" + chN[i + 1] + " 正解"; checkedN += chN[i + 1]; } else { el.textContent = ""; } });
-    var s = document.getElementById("score"); s.textContent = "正解 " + ok + "/" + checkedN; s.classList.remove("hidden-score");
-    document.body.classList.add("checked");
-    document.getElementById("btnHide").hidden = false;
-    if (!silent) window.scrollTo({ top: 0 });
-  }
-  function hide() {
-    checkedChapters = {};
-    document.body.classList.remove("checked");
-    document.getElementById("score").classList.add("hidden-score");
-    document.getElementById("btnHide").hidden = true;
-    CHAPTERS.forEach(function (_, i) { document.getElementById("chscore" + (i + 1)).textContent = ""; });
+    CH.forEach(function (c) {
+      var el = $("chscore" + c), cs = chs[c];
+      el.textContent = !cs.judged ? "" : "答えた" + cs.n + "問中" + cs.ok + "問正解（全" + cs.all + "問）" + (CFG.timer ? "　60秒以内 " + cs.t + "/" + cs.all : "");
+      summary(c, cs.judged);
+    });
+    var s = $("score");
+    if (anyJudgedCache) {
+      s.innerHTML = "答えた" + tot.n + "問中" + tot.ok + "問正解（全" + total + "問）" + (tot.pend ? " <span class=\"pend\">あとから答えた" + tot.pend + "問は次の答え合わせで判定</span>" : "");
+      s.classList.remove("hidden-score");
+    } else { s.textContent = ""; s.classList.add("hidden-score"); }
+    document.body.classList.toggle("checked", anyJudgedCache);
+    $("btnHide").hidden = !anyJudgedCache;
   }
 
+  // ---- 答え合わせ：その時点の答えを判定済みとして覚える。そのあと最初の×の問へ移る（#q で戻った問があればその問）
+  var lastJump = 0;
+  function check(onlyCh) {
+    DATA.forEach(function (p) {
+      if (onlyCh && p.ch !== onlyCh) return;
+      var a = answers[p.no] || "";
+      st.j[p.no] = a;
+      st.lr[p.no] = !a ? -1 : (a === p.a ? 1 : 0);
+    });
+    save();
+    render();
+    var target = null;
+    if (lastJump && byNo[lastJump] && (!onlyCh || byNo[lastJump].ch === onlyCh) && visibleRow(lastJump)) target = lastJump;
+    if (!target) {
+      var first = DATA.filter(function (p) { return (!onlyCh || p.ch === onlyCh) && rows[p.no].classList.contains("ng") && visibleRow(p.no); })[0];
+      if (first) target = first.no;
+    }
+    if (target) { scrollToRow(target, target === lastJump); lastJump = 0; }
+    else if (onlyCh) secs[onlyCh].scrollIntoView({ block: "start" });
+    else window.scrollTo({ top: 0 });
+  }
+
+  function summary(c, on) {
+    if (!CFG.summary) return;
+    var el = $("sum" + c);
+    if (!on) { if (el.innerHTML) el.innerHTML = ""; return; }
+    // 判定済みの答えだけで数える（あとから答えた問は、次の答え合わせまで正解に数えない）
+    function good(p) { return judged(p.no) && answers[p.no] === p.a; }
+    var h = "";
+    if (CFG.summary === "groups") {
+      var G = {}, GN = {}, back = {}, order = CFG.groupOrder ? CFG.groupOrder.slice() : [];
+      DATA.forEach(function (p) { if (p.ch === c && order.indexOf(p.g) < 0) order.push(p.g); });
+      DATA.forEach(function (p) {
+        if (p.ch !== c) return;
+        GN[p.g] = (GN[p.g] || 0) + 1; G[p.g] = G[p.g] || 0;
+        if (good(p)) G[p.g]++;
+        else back[p.back] = (back[p.back] || 0) + 1;
+      });
+      h = "<b>分野別の正答数</b>　" + order.filter(function (g) { return GN[g]; }).map(function (g) { return esc(g) + " " + (G[g] || 0) + "/" + GN[g]; }).join("　");
+      var keys = Object.keys(back).sort();
+      if (keys.length) h += "<br><b>復習に戻る章</b>（間違い・未回答・未判定の問の戻る先）<ul>" + keys.map(function (k) { return "<li>" + esc(k) + "（" + back[k] + "問）</li>"; }).join("") + "</ul>";
+      else h += "<br>全問正解です。";
+    } else if (CFG.summary === "badlist") {
+      var bad = [];
+      DATA.forEach(function (p) { if (p.ch === c && !good(p)) bad.push(p.q); });
+      h = bad.length ? "<b>解説で確認する問</b>（間違い・未回答・未判定）：問" + bad.join("，問") : "全問正解です。";
+    } else if (CFG.summary === "types") {
+      var T = [], TI = {}, bk = {}, fastOk = 0, n = 0;
+      DATA.forEach(function (p) {
+        if (p.ch !== c) return;
+        if (!(p.tip in TI)) { TI[p.tip] = { n: 0, ok: 0, t: 0, tok: 0 }; T.push(p.tip); }
+        var r = TI[p.tip]; r.n++; n++;
+        var g = good(p);
+        if (g) r.ok++;
+        if (times[p.no]) r.t++;
+        if (g && times[p.no]) { r.tok++; fastOk++; }
+        if (!g) bk[p.back] = (bk[p.back] || 0) + 1;
+      });
+      h = "<b>型ごとの結果</b>（正解／60秒以内に解けた／正解かつ60秒以内）<table><tr><th class=\"l\">型</th><th>問数</th><th>正解</th><th>60秒以内</th><th>正解かつ60秒以内</th></tr>"
+        + T.map(function (t) { var r = TI[t]; return "<tr><td class=\"l\">" + esc(t) + "</td><td>" + r.n + "</td><td>" + r.ok + "</td><td>" + r.t + "</td><td>" + r.tok + "</td></tr>"; }).join("")
+        + "</table>";
+      var weak = T.filter(function (t) { return TI[t].tok < TI[t].n; });
+      h += "<br><b>この章の「正解かつ60秒以内」</b>　" + fastOk + "/" + n;
+      if (weak.length) h += "<br><b>練習し直す型</b>（正解かつ60秒以内になっていない型）：" + weak.map(esc).join("、");
+      var ks = Object.keys(bk).sort();
+      if (ks.length) h += "<br><b>復習に戻る章</b>（間違い・未回答・未判定の問の戻る先）<ul>" + ks.map(function (k) { return "<li>" + esc(k) + "（" + bk[k] + "問）</li>"; }).join("") + "</ul>";
+      else h += "<br>全問正解です。";
+    }
+    if (el.innerHTML !== h) el.innerHTML = h;
+  }
+
+  // 結果を隠す：判定済みの印を消す（「間違えた問題だけ」に使う前回の結果は残す）
+  function hide() { st.j = {}; save(); render(); }
+
+  // ---- 周回の記録
+  function today() { var d = new Date(); return d.getFullYear() + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + ("0" + d.getDate()).slice(-2); }
+  function tally() {
+    var r = { ok: 0, n: total, ans: 0, t: 0, ch: [] }, cm = {};
+    CH.forEach(function (c) { cm[c] = [c, 0, 0, 0]; r.ch.push(cm[c]); });   // [章・回, 正解, 問数, 答えた数]
+    DATA.forEach(function (p) {
+      var a = answers[p.no]; cm[p.ch][2]++;
+      if (a) { r.ans++; cm[p.ch][3]++; }
+      if (a === p.a) { r.ok++; cm[p.ch][1]++; }
+      if (CFG.timer && times[p.no]) r.t++;
+    });
+    if (!CFG.timer) delete r.t;
+    return r;
+  }
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  function chCell(r, c) {
+    var x = (r.ch || []).filter(function (y) { return y[0] === c; })[0];
+    if (!x) return "－";
+    if (x[3] === 0) return "<span class=\"sm\">－</span>";
+    return "<b>" + x[1] + "</b>/" + x[2] + (x[3] !== undefined && x[3] < x[2] ? "<br><span class=\"sm\">答えた" + x[3] + "</span>" : "");
+  }
+  function ansNote(r) { return r.ans !== undefined && r.ans < r.n ? "答えた" + r.ans + "問" : ""; }
+  function renderRounds() {
+    var R = st.rounds, cur = tally(), h = "", k = R.length;
+    var last = R[k - 1];
+    $("roundsSum").textContent = k ? "第" + (k + 1) + "周・前回 " + last.ok + "/" + last.n + (ansNote(last) ? "（" + ansNote(last) + "）" : "") : "まだ記録なし（第1周：回答 " + cur.ans + "/" + total + "）";
+    if (k && U === "回") {
+      // 回の巻：回ごとの点数を最初から表で見せる（1回分だけ解いた周も、その回の点数で比べられる）
+      h += "<div class=\"scroll\"><table class=\"mx\"><tr><th class=\"l\">周</th><th>日付</th>" + CH.map(function (c) { return "<th>第" + c + U + "</th>"; }).join("") + "<th>計</th></tr>";
+      R.forEach(function (r, i) {
+        h += "<tr><td class=\"l\">第" + (i + 1) + "周</td><td>" + esc(String(r.d).slice(5)) + "</td>" + CH.map(function (c) { return "<td>" + chCell(r, c) + "</td>"; }).join("")
+          + "<td><b>" + r.ok + "</b>/" + r.n + (ansNote(r) ? "<br><span class=\"sm\">" + ansNote(r) + "</span>" : "") + "</td></tr>";
+      });
+      h += "<tr class=\"now\"><td class=\"l\">第" + (k + 1) + "周</td><td colspan=\"" + (CH.length + 2) + "\" style=\"text-align:left\">途中（回答 " + cur.ans + "/" + total + "）</td></tr></table></div>";
+      h += "<p class=\"hint\">「－」はその周に答えなかった" + U + "です。</p>";
+    } else if (k) {
+      h += "<table><tr><th>周</th><th>日付</th><th>正解</th></tr>";
+      R.forEach(function (r, i) {
+        var p = R[i - 1];
+        var comparable = i && r.ans === r.n && p.ans === p.n;   // 両方とも全問に答えた周どうしだけ増減を出す
+        var diff = comparable ? r.ok - p.ok : null;
+        var dd = diff === null ? "" : (diff > 0 ? " <span class=\"up\">+" + diff + "</span>" : diff < 0 ? " <span class=\"down\">" + diff + "</span>" : " <span class=\"up\">±0</span>");
+        h += "<tr><td class=\"n\">第" + (i + 1) + "周</td><td class=\"n\">" + esc(r.d) + "</td><td class=\"n\"><b>" + r.ok + "</b>/" + r.n + "（" + pct(r.ok, r.n) + "%）" + dd
+          + (ansNote(r) ? "<br><span class=\"sm\">" + ansNote(r) + "（正解率は答えた問の " + pct(r.ok, r.ans) + "%）</span>" : "")
+          + (r.t !== undefined ? "<br><span class=\"sm\">60秒以内 " + r.t + "</span>" : "") + "<div class=\"bar\"><i style=\"width:" + pct(r.ok, r.n) + "%\"></i></div></td></tr>";
+      });
+      h += "<tr class=\"now\"><td class=\"n\">第" + (k + 1) + "周</td><td class=\"n\">解いている途中</td><td class=\"n\">回答 " + cur.ans + "/" + total + "</td></tr></table>";
+      h += "<details><summary>" + U + "ごとの正解数を見る</summary><div class=\"scroll\"><table><tr><th class=\"l\">" + U + "</th>" + R.map(function (r, i) { return "<th>第" + (i + 1) + "周</th>"; }).join("") + "</tr>";
+      CH.forEach(function (c) {
+        h += "<tr><td class=\"l\">" + esc(fmt(CFG.secHead, { c: c, name: CHN[c] })) + "</td>" + R.map(function (r) { return "<td>" + chCell(r, c) + "</td>"; }).join("") + "</tr>";
+      });
+      h += "</table></div></details>";
+    } else {
+      h = "<p class=\"hint\" style=\"margin:0\">まだ記録はありません（いま第1周：回答 " + cur.ans + "/" + total + "）。</p>";
+    }
+    var rb = $("roundsBody");
+    if (rb.dataset.h !== h) {
+      var op = Array.prototype.map.call(rb.querySelectorAll("details"), function (d) { return d.open; });
+      rb.innerHTML = h; rb.dataset.h = h;
+      Array.prototype.forEach.call(rb.querySelectorAll("details"), function (d, i) { if (op[i]) d.open = true; });
+    }
+  }
+  $("btnNext").addEventListener("click", function () {
+    var r = tally();
+    if (!r.ans) { $("roundsMsg").textContent = "まだ答えが入っていません。"; return; }
+    var k = st.rounds.length + 1;
+    if (!confirm("今の答え（答えた" + r.ans + "問中" + r.ok + "問正解・全" + r.n + "問）を第" + k + "周の記録（" + today() + "）に残し、" + total + "問の答え" + (CFG.timer ? "と60秒の記録" : "") + "をすべて空にします。よろしいですか？")) return;
+    r.d = today();
+    st.rounds.push(r);
+    answers = {}; if (CFG.timer) times = {};
+    st.lr = {}; st.j = {}; st.retry = null; onlyUnanswered = false;
+    save(); render();
+    $("roundsMsg").textContent = "第" + k + "周を記録しました。第" + (k + 1) + "周を始めましょう。";
+    $("rounds").open = true;
+    $("rounds").scrollIntoView({ block: "start" });
+  });
+
+  // ---- 操作
+  var toastTimer = null;
+  function toast(t) { var el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 6000); }
+  if (CFG.tabs) tabs.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    view = +b.dataset.view; applyView();
+  });
   root.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.no) {
       var no = b.dataset.no;
       answers[no] = (answers[no] === b.dataset.l) ? undefined : b.dataset.l;
       if (!answers[no]) delete answers[no];
+      delete st.j[no];   // 答えを変えた問は判定を外す（次の答え合わせで判定）
+      save(); render();
+    } else if (b.dataset.tm) {
+      var k = b.dataset.tm;
+      if (times[k]) delete times[k]; else times[k] = 1;
       save(); render();
     } else if (b.classList.contains("chcheck")) {
-      check(true, +b.dataset.ch);
-      b.closest("section").scrollIntoView({ block: "start" });
+      check(+b.dataset.ch);
     } else if (b.classList.contains("chreset")) {
       var c = +b.dataset.ch;
-      if (!confirm("第" + c + "章の答えをすべて消します。よろしいですか？")) return;
-      DATA.forEach(function (p) { if (p.ch === c) delete answers[p.no]; });
+      if (!confirm("第" + c + U + "の答え" + (CFG.timer ? "と60秒の記録" : "") + "をすべて消します。よろしいですか？")) return;
+      DATA.forEach(function (p) { if (p.ch === c) { delete answers[p.no]; delete times[p.no]; delete st.lr[p.no]; delete st.j[p.no]; } });
       save(); render();
     }
   });
-  document.getElementById("btnCheck").addEventListener("click", function () { check(false); });
-  document.getElementById("btnHide").addEventListener("click", hide);
-  document.getElementById("btnFilter").addEventListener("click", function () {
-    var on = document.body.classList.toggle("only-unanswered");
-    this.setAttribute("aria-pressed", on ? "true" : "false");
-    this.textContent = on ? "すべて表示" : "未回答だけ表示";
+  $("btnCheck").addEventListener("click", function () { check(0); });
+  $("btnHide").addEventListener("click", function () { hide(); });
+  $("btnFilter").addEventListener("click", function () { onlyUnanswered = !onlyUnanswered; applyView(); });
+  $("btnRetry").addEventListener("click", function () {
+    if (st.retry) { st.retry = null; save(); applyView(); window.scrollTo({ top: 0 }); return; }
+    var list = DATA.filter(function (p) { return st.lr[p.no] === 0; }).map(function (p) { return p.no; });
+    if (!list.length) return;
+    if (!confirm("前回の答え合わせで間違えた" + list.length + "問の答えを空にして、その問だけを表示します。正解した問の答えはそのまま残ります。よろしいですか？")) return;
+    list.forEach(function (n) { delete answers[n]; delete st.j[n]; });
+    st.retry = list; onlyUnanswered = false;
+    save(); render();
+    window.scrollTo({ top: 0 });
   });
-  document.getElementById("btnReset").addEventListener("click", function () {
-    if (!confirm("100問すべての答えを消します。よろしいですか？")) return;
-    answers = {}; save(); hide(); render();
+  $("btnReset").addEventListener("click", function () {
+    if (!confirm(total + "問すべての答え" + (CFG.timer ? "と60秒の記録" : "") + "を消します。周回の記録（" + st.rounds.length + "周分）と前回の答え合わせの結果も消えます。よろしいですか？")) return;
+    answers = {}; times = {}; st = { lr: {}, retry: null, rounds: [], j: {} }; onlyUnanswered = false;
+    save(); render();
   });
-  document.getElementById("total").textContent = DATA.length;
+
+  // ---- 本の解説からの戻り（URL の #q<問番号> でその問へスクロールして少し目立たせる）
+  function headerOffset() {
+    var hb = document.querySelector("header.bar"), off = 8;
+    if (hb && getComputedStyle(hb).position === "sticky") off += hb.getBoundingClientRect().height;
+    return off;
+  }
+  var jumpTimer = null;
+  function scrollToRow(no, flash) {
+    var row = rows[no];
+    window.scrollTo(0, Math.max(0, row.getBoundingClientRect().top + window.scrollY - headerOffset()));
+    if (flash) {
+      Array.prototype.forEach.call(document.querySelectorAll(".row.jumped"), function (r) { r.classList.remove("jumped"); });
+      row.classList.add("jumped");
+      clearTimeout(jumpTimer);
+      jumpTimer = setTimeout(function () { row.classList.remove("jumped"); }, 6000);
+    }
+  }
+  function jumpTo(no, flash) {
+    var row = rows[no];
+    if (!row) return false;
+    var changed = false, said = [];
+    if (st.retry && st.retry.indexOf(no) < 0) { st.retry = null; save(); changed = true; said.push("解き直しを終えて、全問の表示に戻しました"); }   // 解き直し中で隠れている問なら全問表示に戻す
+    if (onlyUnanswered && answers[no]) { onlyUnanswered = false; changed = true; said.push("「未回答だけ表示」を解除しました"); }
+    if (CFG.tabs && view !== 0 && view !== byNo[no].ch) { view = byNo[no].ch; changed = true; }
+    if (changed) applyView();
+    if (said.length && flash) toast(said.join("。") + "（問" + (byNo[no].q || no) + "を出すため）。");
+    scrollToRow(no, flash);
+    lastJump = no;
+    return true;
+  }
+  function hashNo(h) { var m = /^#q(\d+)$/.exec(h || ""); return m ? +m[1] : 0; }
+  // 合わせ終えたら URL から #q.. を外す（同じ「この問へ戻る」をもう一度開いたときも hashchange が起きて、その問へ移るように）
+  function dropHash() { try { if (location.hash && history.replaceState) history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+  var pendingNo = 0;
+  function onHash(flash) {
+    var no = hashNo(location.hash);
+    if (!no || !rows[no]) return;
+    jumpTo(no, flash);
+    pendingNo = no;
+    dropHash();
+  }
+  window.addEventListener("hashchange", function () { onHash(true); });
+  // 戻る・進むでページが復元されたとき（hashchange が来ない）も合わせ直す
+  window.addEventListener("pageshow", function (e) { if (e.persisted && hashNo(location.hash)) onHash(true); });
+  $("total").textContent = total;
   render();
+  if (hashNo(location.hash) && rows[hashNo(location.hash)]) {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    onHash(true);
+    // 文字（Web フォント）の読み込みで位置がずれるので、読み込み後にもう一度合わせる
+    var realign = function () { if (pendingNo) scrollToRow(pendingNo, false); };
+    window.addEventListener("load", realign);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(realign);
+    setTimeout(function () { pendingNo = 0; }, 4000);
+  }
 })();
 </script>
-
 </body>
 </html>
