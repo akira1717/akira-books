@@ -22,179 +22,603 @@
     --ng: #c0392b;
     --ok-bg: #e4f3ea;
     --ng-bg: #fae3e0;
+    --learn-bg: #fffaf0;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --paper: #14181f; --surface: #1d2330; --line: #323a4a; --ink: #e6e9ef; --muted: #98a1b3;
       --accent: #6f9bd6; --accent-ink: #0f1520; --pick: #ffc400; --pick-ink: #1f2430;
-      --ok: #6fcf97; --ng: #ef8a7c; --ok-bg: #1d3a2a; --ng-bg: #472521;
+      --ok: #6fcf97; --ng: #ef8a7c; --ok-bg: #1d3a2a; --ng-bg: #472521; --learn-bg: #1f2533;
     }
   }
   :root[data-theme="dark"] {
     --paper: #14181f; --surface: #1d2330; --line: #323a4a; --ink: #e6e9ef; --muted: #98a1b3;
     --accent: #6f9bd6; --accent-ink: #0f1520; --pick: #ffc400; --pick-ink: #1f2430;
-    --ok: #6fcf97; --ng: #ef8a7c; --ok-bg: #1d3a2a; --ng-bg: #472521;
+    --ok: #6fcf97; --ng: #ef8a7c; --ok-bg: #1d3a2a; --ng-bg: #472521; --learn-bg: #1f2533;
   }
-  body { background: var(--paper); color: var(--ink); font-family: "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", sans-serif; font-size: 15px; line-height: 1.5; }
-  .wrap { max-width: 760px; margin: 0 auto; padding-inline: 16px; padding-block: 0 48px; }
-  header.bar { position: sticky; top: env(safe-area-inset-top, 0px); background: var(--paper); border-bottom: 1px solid var(--line); z-index: 5; padding-block: 10px 8px; }
+  body { background: var(--paper); color: var(--ink); font-family: "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", sans-serif; font-size: 16px; line-height: 1.55; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 760px; margin: 0 auto; padding-inline: 14px; padding-block: 0 48px; }
+  header.bar { background: var(--paper); border-bottom: 1px solid var(--line); z-index: 5; padding-block: 10px 8px; }
+  @media (min-width: 600px) { body.sticky header.bar { position: sticky; top: env(safe-area-inset-top, 0px); } }
   header h1 { font-size: 1.05rem; margin: 0 0 2px; font-weight: 700; text-wrap: balance; }
-  header .sub { font-size: 0.8rem; color: var(--muted); margin: 0 0 8px; }
-  .prog { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+  header .sub { font-size: 0.82rem; color: var(--muted); margin: 0 0 6px; }
+  header .sub summary { cursor: pointer; list-style: none; color: var(--ink); font-size: 0.86rem; }
+  header .sub summary::-webkit-details-marker { display: none; }
+  header .sub summary .more { color: var(--accent); font-size: 0.8rem; margin-left: 4px; white-space: nowrap; text-decoration: underline; }
+  header .sub[open] summary .more { display: none; }
+  header .sub p { margin: 4px 0 0; }
+  .prog { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
   .prog .track { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
   .prog .fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 6px 12px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 8px 12px; min-height: 40px; touch-action: manipulation; }
+  button:disabled { opacity: .45; cursor: default; }
   button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
   button.danger { color: var(--ng); }
-  .score { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .score { font-weight: 700; font-variant-numeric: tabular-nums; margin: 6px 0 0; font-size: 0.95rem; }
+  .score .pend { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
   .score.hidden-score { display: none; }
+  .banner { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: var(--ng-bg); color: var(--ink); font-size: 0.88rem; }
+  .banner.done { background: var(--ok-bg); }
   section.ch { margin-top: 22px; }
-  section.ch h2 { font-size: 0.95rem; margin: 0 0 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
-  section.ch h2 .chscore { font-size: 0.8rem; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
-  .row { display: grid; grid-template-columns: 3.2em 1fr auto; gap: 6px 10px; align-items: center; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  section.ch h2 { font-size: 0.98rem; margin: 0 0 6px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 8px; border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
+  section.ch h2 .chscore { font-size: 0.85rem; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+  section.ch h2 button { font-size: 0.85rem; padding: 6px 10px; min-height: 36px; }
+  .row { display: grid; grid-template-columns: 3.4em 1fr auto; gap: 6px 10px; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+  .row.tmrow { grid-template-columns: 3.4em 1fr auto auto; }
   .row .no { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .row .ttl { font-size: 0.88rem; color: var(--ink); }
-  .row .ttl .d { color: var(--muted); font-size: 0.75rem; margin-left: 4px; letter-spacing: 0.05em; }
-  .row .choices { display: flex; gap: 4px; }
-  .row .choices button { width: 2.2em; padding: 4px 0; text-align: center; }
+  .row .ttl { font-size: 0.92rem; color: var(--ink); }
+  .row .ttl .d { color: var(--muted); font-size: 0.78rem; margin-left: 4px; letter-spacing: 0.05em; }
+  .row .ttl .tp { display: block; color: var(--muted); font-size: 0.8rem; }
+  .row .choices { display: flex; flex-wrap: wrap; gap: 6px; }
+  .row .choices button { min-width: 2.75em; min-height: 44px; padding: 4px 0; text-align: center; font-size: 1.02rem; }
   .row .choices button[aria-pressed="true"] { background: var(--pick); color: var(--pick-ink); border-color: var(--pick); font-weight: 700; }
-  .row .mark { grid-column: 1 / -1; font-size: 0.85rem; padding: 2px 6px; border-radius: 4px; display: none; }
-  body.checked .row.ok .mark { display: block; background: var(--ok-bg); color: var(--ok); }
-  body.checked .row.ng .mark { display: block; background: var(--ng-bg); color: var(--ng); }
-  body.checked .row.none .mark { display: block; color: var(--muted); }
-  body.only-unanswered .row.answered { display: none; }
-  .note { font-size: 0.8rem; color: var(--muted); margin-top: 18px; }
+  /* 判定済みの問：正解の選択肢に緑の枠（選んだ答えの黄色とは別の印） */
+  .row.ok .choices button.right, .row.ng .choices button.right { box-shadow: 0 0 0 3px var(--ok); border-color: var(--ok); font-weight: 700; }
+  .row .tm { font-size: 0.85rem; padding: 6px 10px; white-space: nowrap; }
+  .row .tm[aria-pressed="true"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); font-weight: 700; }
+  .row .mark { grid-column: 1 / -1; font-size: 0.9rem; padding: 4px 8px; border-radius: 6px; display: none; }
+  .row.ok .mark { display: block; background: var(--ok-bg); color: var(--ok); }
+  .row.ng .mark { display: block; background: var(--ng-bg); color: var(--ng); font-weight: 700; }
+  .row.none .mark { display: block; color: var(--muted); }
+  .row .learn { grid-column: 1 / -1; display: none; background: var(--learn-bg); border: 1px solid var(--line); border-left: 4px solid var(--ng); border-radius: 6px; padding: 8px 12px; font-size: 0.95rem; }
+  .row.ng .learn { display: block; }
+  .row.jumped { background: var(--learn-bg); box-shadow: inset 0 0 0 3px var(--accent); border-radius: 6px; transition: background 0.6s, box-shadow 0.6s; }
+  .learn .ref .kd { display: block; margin-top: 2px; color: var(--ink); }
+  .learn .lh { margin: 6px 0 2px; font-weight: 700; font-size: 0.88rem; color: var(--muted); }
+  .learn .lh:first-child { margin-top: 0; }
+  .learn .lh b { color: var(--ink); font-size: 1rem; }
+  .learn .lt { margin: 0; }
+  .learn .kh { display: inline-block; font-size: 0.76rem; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-right: 6px; vertical-align: 1px; }
+  .learn sup { font-size: 0.72em; line-height: 0; }
+  .learn .ref { margin: 8px 0 0; font-size: 0.88rem; color: var(--muted); }
+  .sum { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 8px 0; font-size: 0.9rem; }
+  .sum:empty { display: none; }
+  .sum ul { margin: 4px 0 0; padding-left: 1.2em; }
+  .sum table { border-collapse: collapse; margin-top: 4px; font-size: 0.84rem; width: 100%; }
+  .sum th, .sum td { border: 1px solid var(--line); padding: 2px 6px; text-align: center; font-variant-numeric: tabular-nums; }
+  .sum td.l, .sum th.l { text-align: left; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  .rounds { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
+  .rounds > summary { cursor: pointer; font-size: 0.92rem; padding: 4px 0; }
+  .rounds > summary .rt { font-weight: 700; }
+  .rounds > summary .rs { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  .rounds .hint { font-size: 0.82rem; color: var(--muted); margin: 4px 0 8px; }
+  .rounds table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .rounds th, .rounds td { border-bottom: 1px solid var(--line); padding: 5px 4px; text-align: left; vertical-align: middle; }
+  .rounds th { font-size: 0.8rem; color: var(--muted); font-weight: 400; }
+  .rounds td.n { white-space: nowrap; }
+  .rounds .sm { font-size: 0.8rem; color: var(--muted); }
+  .rounds .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 3px; max-width: 220px; }
+  .rounds .bar i { display: block; height: 100%; background: var(--accent); }
+  .rounds .up { color: var(--ok); font-size: 0.82rem; }
+  .rounds .down { color: var(--ng); font-size: 0.82rem; }
+  .rounds .now td { color: var(--muted); }
+  .rounds .scroll { overflow-x: auto; }
+  .rounds table.mx td, .rounds table.mx th { text-align: center; white-space: nowrap; }
+  .rounds table.mx td.l, .rounds table.mx th.l { text-align: left; }
+  .rounds details { margin-top: 6px; font-size: 0.86rem; }
+  .rounds details table { font-size: 0.82rem; }
+  .rounds details td, .rounds details th { text-align: center; white-space: nowrap; }
+  .rounds details td.l, .rounds details th.l { text-align: left; white-space: normal; }
+  .rounds .ra { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; align-items: center; }
+  .rounds .msg { font-size: 0.85rem; color: var(--ok); }
+  .note { font-size: 0.82rem; color: var(--muted); margin-top: 18px; }
+  .toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: min(92vw, 560px); background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; z-index: 20; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
   @media (max-width: 480px) {
-    .row { grid-template-columns: 3em 1fr; }
+    .row, .row.tmrow { grid-template-columns: 3.1em 1fr; }
     .row .choices { grid-column: 1 / -1; }
+    .row .tm { grid-column: 1 / -1; justify-self: start; }
+    .row .choices button { flex: 1 1 0; max-width: 4.2em; }
+    .actions { gap: 6px; }
+    .actions button { padding: 6px 10px; font-size: 0.9rem; }
+    .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+    .tabs button { flex: 0 0 auto; padding: 6px 10px; font-size: 0.88rem; }
   }
   @media (prefers-reduced-motion: reduce) { .prog .fill { transition: none; } }
 </style>
 </head>
 <body>
 
-
 <div class="wrap">
   <header class="bar">
     <h1>玉手箱 計数ドリル①「四則逆算」 解答用紙</h1>
-    <p class="sub">本を読みながら答えをここに仮置きし、章ごと・全体でまとめて答え合わせできます。未回答の問題の正解は表示しません。記録はこの端末のブラウザにだけ保存されます。</p>
-    <div class="prog"><span id="done">0</span>/<span id="total">100</span><div class="track"><div class="fill" id="fill"></div></div><span class="score hidden-score" id="score"></span></div>
+    <details class="sub"><summary>本を読みながら答えをここに仮置きし、章ごと・全体でまとめて答え合わせできます。<span class="more">使い方</span></summary><p>未回答の問題の正解は表示しません。記録はこの端末のブラウザにだけ保存されます。答え合わせで間違えた問には、選んだ答えがなぜ違うかと正解の要点が出ます。答え合わせのあとに答えた問・答えを変えた問は、次の答え合わせまで○×を出しません。</p></details>
+    <div class="prog"><span id="done">0</span>/<span id="total">0</span><div class="track"><div class="fill" id="fill"></div></div></div>
+    <p class="score hidden-score" id="score" role="status"></p>
     <div class="actions">
       <button class="primary" id="btnCheck">全部を答え合わせ</button>
       <button id="btnHide" hidden>結果を隠す</button>
       <button id="btnFilter" aria-pressed="false">未回答だけ表示</button>
+      <button id="btnRetry" aria-pressed="false" disabled>間違えた問題だけ</button>
       <button class="danger" id="btnReset">すべてクリア</button>
     </div>
+    <div class="tabs" id="tabs" role="group" aria-label="章を選ぶ" hidden></div>
+    <div class="banner" id="retryBanner" role="status" hidden></div>
   </header>
+  <details class="rounds" id="rounds">
+    <summary><span class="rt">周回の記録</span>　<span class="rs" id="roundsSum"></span></summary>
+    <p class="hint">1周解き終えたら「次の周を始める」を押すと、今の正解数・答えた数と日付を記録してから答えを空にします。周ごとの正解数が並ぶので、伸びが見えます。</p>
+    <div id="roundsBody"></div>
+    <div class="ra"><button id="btnNext">次の周を始める</button><span class="msg" id="roundsMsg" role="status"></span></div>
+  </details>
   <div id="chapters"></div>
-  <p class="note">選択肢のボタンをもう一度押すと選択を取り消せます。章の見出し横の「章をクリア」でその章だけやり直せます。著者 akira books（<a href="https://x.com/akira__books">X @akira__books</a>）</p>
+  <p class="note">選択肢のボタンをもう一度押すと選択を取り消せます。章の見出し横の「章をクリア」でその章だけやり直せます。「間違えた問題だけ」で、前回の答え合わせで間違えた問だけを空にして解き直せます。「次の周を始める」で、周ごとの正解数と日付が記録に残ります。著者 akira books（<a href="https://x.com/akira__books">X @akira__books</a>）</p>
 </div>
+<div class="toast" id="toast" role="status" hidden></div>
 
 <script>
 (function () {
-  var DATA = [{"no": 1, "ch": 1, "title": "足される数の□", "d": 1, "n": 5, "a": "ア"}, {"no": 2, "ch": 1, "title": "答えが4桁の足し算", "d": 1, "n": 5, "a": "イ"}, {"no": 3, "ch": 1, "title": "引かれる数の□", "d": 1, "n": 5, "a": "オ"}, {"no": 4, "ch": 1, "title": "右辺にある式の□", "d": 1, "n": 5, "a": "イ"}, {"no": 5, "ch": 1, "title": "右辺にある引き算の□", "d": 1, "n": 5, "a": "エ"}, {"no": 6, "ch": 1, "title": "引く数の□（3桁）", "d": 2, "n": 5, "a": "イ"}, {"no": 7, "ch": 1, "title": "引く数の□（4桁－3桁）", "d": 2, "n": 5, "a": "ウ"}, {"no": 8, "ch": 1, "title": "5000から引く□", "d": 2, "n": 5, "a": "イ"}, {"no": 9, "ch": 1, "title": "右辺にある引く数の□", "d": 2, "n": 5, "a": "ウ"}, {"no": 10, "ch": 1, "title": "繰り下がりの多い引く数の□", "d": 2, "n": 5, "a": "ウ"}, {"no": 11, "ch": 1, "title": "答えが4桁になる引く数の□", "d": 2, "n": 5, "a": "ウ"}, {"no": 12, "ch": 1, "title": "3項の式で引く数の□", "d": 3, "n": 5, "a": "エ"}, {"no": 13, "ch": 1, "title": "引いて足す3項の式", "d": 3, "n": 5, "a": "オ"}, {"no": 14, "ch": 1, "title": "2回引いた式の□", "d": 3, "n": 5, "a": "オ"}, {"no": 15, "ch": 1, "title": "3000から2回引く式の□", "d": 3, "n": 5, "a": "ア"}, {"no": 16, "ch": 2, "title": "2桁×2桁の□", "d": 1, "n": 5, "a": "エ"}, {"no": 17, "ch": 2, "title": "3桁×1桁の□", "d": 1, "n": 5, "a": "ア"}, {"no": 18, "ch": 2, "title": "割られる数の□", "d": 1, "n": 5, "a": "オ"}, {"no": 19, "ch": 2, "title": "割られる数の□", "d": 1, "n": 5, "a": "ウ"}, {"no": 20, "ch": 2, "title": "商に0が立つ□", "d": 1, "n": 5, "a": "イ"}, {"no": 21, "ch": 2, "title": "掛けられる数の□", "d": 1, "n": 5, "a": "ウ"}, {"no": 22, "ch": 2, "title": "割られる数の□（速算）", "d": 1, "n": 5, "a": "オ"}, {"no": 23, "ch": 2, "title": "割る数の□", "d": 2, "n": 5, "a": "エ"}, {"no": 24, "ch": 2, "title": "125で割り切れる□", "d": 2, "n": 5, "a": "ア"}, {"no": 25, "ch": 2, "title": "割る数の□", "d": 2, "n": 5, "a": "ア"}, {"no": 26, "ch": 2, "title": "割る数の□（2けたの商）", "d": 2, "n": 5, "a": "ア"}, {"no": 27, "ch": 2, "title": "割る数の□（3けたの答え）", "d": 2, "n": 5, "a": "ア"}, {"no": 28, "ch": 2, "title": "割る数の□（2倍して割る）", "d": 2, "n": 5, "a": "エ"}, {"no": 29, "ch": 2, "title": "割って掛ける式の□", "d": 3, "n": 5, "a": "オ"}, {"no": 30, "ch": 2, "title": "掛けて割る式の□", "d": 3, "n": 5, "a": "エ"}, {"no": 31, "ch": 3, "title": "小数を掛けた数の□", "d": 1, "n": 5, "a": "ウ"}, {"no": 32, "ch": 3, "title": "小数を引いた数の□", "d": 1, "n": 5, "a": "エ"}, {"no": 33, "ch": 3, "title": "0.08を掛けた数の□", "d": 1, "n": 5, "a": "オ"}, {"no": 34, "ch": 3, "title": "小数を足した数の□", "d": 1, "n": 5, "a": "オ"}, {"no": 35, "ch": 3, "title": "小数第2位までの引き算の□", "d": 1, "n": 5, "a": "オ"}, {"no": 36, "ch": 3, "title": "1.2 倍の□", "d": 1, "n": 5, "a": "エ"}, {"no": 37, "ch": 3, "title": "0.25で割った数の□", "d": 2, "n": 5, "a": "イ"}, {"no": 38, "ch": 3, "title": "整数を割る小数の□", "d": 2, "n": 5, "a": "イ"}, {"no": 39, "ch": 3, "title": "商が小数になる割る数の□", "d": 2, "n": 5, "a": "エ"}, {"no": 40, "ch": 3, "title": "引く数の□（小数）", "d": 2, "n": 5, "a": "ア"}, {"no": 41, "ch": 3, "title": "割る数が□の小数の割り算", "d": 2, "n": 5, "a": "ウ"}, {"no": 42, "ch": 3, "title": "0.06 で割った□", "d": 2, "n": 5, "a": "イ"}, {"no": 43, "ch": 3, "title": "引く数が□の小数の引き算", "d": 2, "n": 5, "a": "ア"}, {"no": 44, "ch": 3, "title": "小数を2回掛けた式の□", "d": 3, "n": 5, "a": "ウ"}, {"no": 45, "ch": 3, "title": "割って掛ける小数の式の□", "d": 3, "n": 5, "a": "イ"}, {"no": 46, "ch": 4, "title": "分数を掛けた□", "d": 1, "n": 5, "a": "エ"}, {"no": 47, "ch": 4, "title": "分数を足した□", "d": 1, "n": 5, "a": "ア"}, {"no": 48, "ch": 4, "title": "分数で割った□", "d": 1, "n": 5, "a": "ア"}, {"no": 49, "ch": 4, "title": "分数を引いた□", "d": 1, "n": 5, "a": "ウ"}, {"no": 50, "ch": 4, "title": "答えが整数になる分数の掛け算", "d": 1, "n": 5, "a": "エ"}, {"no": 51, "ch": 4, "title": "右辺が□の分数の割り算", "d": 1, "n": 5, "a": "イ"}, {"no": 52, "ch": 4, "title": "割る数が□の分数の割り算", "d": 2, "n": 5, "a": "ウ"}, {"no": 53, "ch": 4, "title": "引く数が□の分数の引き算", "d": 2, "n": 5, "a": "イ"}, {"no": 54, "ch": 4, "title": "整数を□で割る式", "d": 2, "n": 5, "a": "エ"}, {"no": 55, "ch": 4, "title": "約分が効く分数の掛け算", "d": 2, "n": 5, "a": "オ"}, {"no": 56, "ch": 4, "title": "整数から□を引く式", "d": 2, "n": 5, "a": "イ"}, {"no": 57, "ch": 4, "title": "割ってから引いた□", "d": 3, "n": 5, "a": "ウ"}, {"no": 58, "ch": 4, "title": "整数から分数の積を引く式", "d": 3, "n": 5, "a": "オ"}, {"no": 59, "ch": 4, "title": "割ってから足した□", "d": 3, "n": 5, "a": "ア"}, {"no": 60, "ch": 4, "title": "掛けて割った□", "d": 3, "n": 5, "a": "オ"}, {"no": 61, "ch": 5, "title": "割合から元の量を求める", "d": 1, "n": 5, "a": "オ"}, {"no": 62, "ch": 5, "title": "何%にあたるかを求める", "d": 1, "n": 5, "a": "イ"}, {"no": 63, "ch": 5, "title": "百分率を掛ける", "d": 1, "n": 5, "a": "イ"}, {"no": 64, "ch": 5, "title": "分数を百分率に直す", "d": 1, "n": 5, "a": "エ"}, {"no": 65, "ch": 5, "title": "%の%を逆算する", "d": 1, "n": 5, "a": "ウ"}, {"no": 66, "ch": 5, "title": "100%を超える割合", "d": 1, "n": 5, "a": "ウ"}, {"no": 67, "ch": 5, "title": "25%増しの前の量", "d": 1, "n": 5, "a": "ア"}, {"no": 68, "ch": 5, "title": "15%減の前の量", "d": 1, "n": 5, "a": "オ"}, {"no": 69, "ch": 5, "title": "分数の何%か", "d": 2, "n": 5, "a": "エ"}, {"no": 70, "ch": 5, "title": "両辺に百分率がある式", "d": 2, "n": 5, "a": "エ"}, {"no": 71, "ch": 5, "title": "割る数が□の割合", "d": 2, "n": 5, "a": "オ"}, {"no": 72, "ch": 5, "title": "増加率を求める", "d": 2, "n": 5, "a": "ウ"}, {"no": 73, "ch": 5, "title": "分数と%の2段の割合", "d": 3, "n": 5, "a": "オ"}, {"no": 74, "ch": 5, "title": "減少率を求める", "d": 3, "n": 5, "a": "イ"}, {"no": 75, "ch": 5, "title": "増加率の式から元に戻す", "d": 3, "n": 5, "a": "エ"}, {"no": 76, "ch": 6, "title": "掛け算を先に", "d": 1, "n": 5, "a": "エ"}, {"no": 77, "ch": 6, "title": "割り算を先に", "d": 1, "n": 5, "a": "エ"}, {"no": 78, "ch": 6, "title": "積から引く数", "d": 1, "n": 5, "a": "ア"}, {"no": 79, "ch": 6, "title": "かっこの外から戻す", "d": 2, "n": 5, "a": "ア"}, {"no": 80, "ch": 6, "title": "かっこの中に引き算", "d": 2, "n": 5, "a": "ウ"}, {"no": 81, "ch": 6, "title": "掛け算を先にまとめる", "d": 2, "n": 5, "a": "ア"}, {"no": 82, "ch": 6, "title": "掛けて足す式", "d": 2, "n": 5, "a": "イ"}, {"no": 83, "ch": 6, "title": "かっこの中の引く数", "d": 2, "n": 5, "a": "イ"}, {"no": 84, "ch": 6, "title": "割る数の□と引き算", "d": 2, "n": 5, "a": "ア"}, {"no": 85, "ch": 6, "title": "小数のかっこ", "d": 2, "n": 5, "a": "オ"}, {"no": 86, "ch": 6, "title": "分数の複合式", "d": 2, "n": 5, "a": "ウ"}, {"no": 87, "ch": 6, "title": "割る数がかっこの式", "d": 3, "n": 5, "a": "ア"}, {"no": 88, "ch": 6, "title": "3段の演算を戻す", "d": 3, "n": 5, "a": "ウ"}, {"no": 89, "ch": 6, "title": "2重のかっこ", "d": 3, "n": 5, "a": "イ"}, {"no": 90, "ch": 6, "title": "かっこ全体が割る数", "d": 3, "n": 5, "a": "イ"}, {"no": 91, "ch": 7, "title": "割る数の概算", "d": 1, "n": 5, "a": "ア"}, {"no": 92, "ch": 7, "title": "掛ける数の概算", "d": 1, "n": 5, "a": "イ"}, {"no": 93, "ch": 7, "title": "小数で割った元の数", "d": 1, "n": 5, "a": "ア"}, {"no": 94, "ch": 7, "title": "0.48 で戻す概算", "d": 1, "n": 5, "a": "オ"}, {"no": 95, "ch": 7, "title": "割られる数の概算", "d": 1, "n": 5, "a": "オ"}, {"no": 96, "ch": 7, "title": "百分率の概算", "d": 2, "n": 5, "a": "オ"}, {"no": 97, "ch": 7, "title": "小数で割る数の概算", "d": 2, "n": 5, "a": "エ"}, {"no": 98, "ch": 7, "title": "増加率の逆算の概算", "d": 2, "n": 5, "a": "エ"}, {"no": 99, "ch": 7, "title": "何%にあたるかの概算", "d": 2, "n": 5, "a": "ウ"}, {"no": 100, "ch": 7, "title": "2段の概算", "d": 3, "n": 5, "a": "ウ"}];
-  var CHAPTERS = ["整数の逆算（足し算・引き算）", "整数の逆算（掛け算・割り算）", "小数の逆算", "分数の逆算", "百分率・割合の逆算", "かっこを含む式・複合式", "概算で選ぶ"];
-  var KEY = "tama01-answers-v1";
-  var LABELS = ["ア", "イ", "ウ", "エ", "オ"];
-  var answers = {};
-  var checkedChapters = {};
-  try { answers = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { answers = {}; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) {} }
+  var CFG = {"vol": "tama01", "key": "tama01-answers-v1", "keyT": null, "key2": "tama01-study-v2", "unit": "章", "secHead": "第{c}章　{name}", "rowLabel": "問{no}", "ariaLabel": "問{no}", "markExtra": "", "summary": null, "groupOrder": null, "tabs": false, "timer": false, "sticky": true, "jump": false, "chapters": [{"c": 1, "name": "整数の逆算（足し算・引き算）"}, {"c": 2, "name": "整数の逆算（掛け算・割り算）"}, {"c": 3, "name": "小数の逆算"}, {"c": 4, "name": "分数の逆算"}, {"c": 5, "name": "百分率・割合の逆算"}, {"c": 6, "name": "かっこを含む式・複合式"}, {"c": 7, "name": "概算で選ぶ"}]};
+  var DATA = [{"no": 1, "ch": 1, "title": "足される数の□", "d": 1, "n": 5, "a": "ア", "x": {"イ": "一の位で十の位から1借りたのに，十の位を1減らし忘れた", "ウ": "十の位で百の位から1借りたのに，百の位を1減らし忘れた", "オ": "引くべきところを足した（1,325 ＋ 487）"}, "k": "□ ＝ 1,325 － 487 で求める。1,325 － 487 ＝ 838（一の位・十の位・百の位で3回繰り下がる）。", "r": "問1"}, {"no": 2, "ch": 1, "title": "答えが4桁の足し算", "d": 1, "n": 5, "a": "イ", "x": {"ア": "356 を 400 と見て引いたあと，多く引いた 44 を足すべきところを引いた", "ウ": "一の位で十の位から1借りたのに，十の位を1減らし忘れた", "エ": "十の位で百の位から1借りたのに，百の位を1減らし忘れた", "オ": "引くべきところを足した（2,014 ＋ 356）"}, "k": "□ ＝ 2,014 － 356 で求める。速算なら 356 を 400 と見て 2,014 － 400 ＝ 1,614，多く引いた 44 を足して 1,658。", "r": "問2"}, {"no": 3, "ch": 1, "title": "引かれる数の□", "d": 1, "n": 5, "a": "オ", "x": {"ア": "足すべきところを引いた（549 － 386）", "イ": "十の位の繰り上がりを百の位に足し忘れた", "エ": "一の位の繰り上がりを十の位に足し忘れた"}, "k": "□ は引かれる数なので，□ ＝ 386 ＋ 549 で求める。386 ＋ 549 ＝ 935（一の位と十の位で繰り上がる）。", "r": "問3"}, {"no": 4, "ch": 1, "title": "右辺にある式の□", "d": 1, "n": 5, "a": "イ", "x": {"ア": "1,785 を 1,800 と見て引いたあと，多く引いた 15 を足すべきところを引いた", "ウ": "一の位で十の位から1借りたのに，十の位を1減らし忘れた", "エ": "十の位で百の位から1借りたのに，百の位を1減らし忘れた", "オ": "引くべきところを足した（4,263 ＋ 1,785）"}, "k": "左右を入れ替えて 1,785 ＋ □ ＝ 4,263 と読めば，□ ＝ 4,263 － 1,785 で求める。", "r": "問4"}, {"no": 5, "ch": 1, "title": "右辺にある引き算の□", "d": 1, "n": 5, "a": "エ", "x": {"ア": "足すべきところを引いた（2,859 － 1,476）", "イ": "十の位の繰り上がりを百の位に足し忘れた", "ウ": "一の位の繰り上がりを十の位に足し忘れた", "オ": "1,476 を 1,500 と見て足したあと，多く足した 24 を引くべきところを足した"}, "k": "□ は引かれる数なので，□ ＝ 2,859 ＋ 1,476 で求める。速算なら 1,476 を 1,500 と見て 2,859 ＋ 1,500 ＝ 4,359，多く足した 24 を引いて 4,335。", "r": "問5"}, {"no": 6, "ch": 1, "title": "引く数の□（3桁）", "d": 2, "n": 5, "a": "イ", "x": {"ア": "457 を 460 と見て引いたあと，多く引いた 3 を足すべきところを引いた", "ウ": "一の位で十の位から1借りたのに，十の位を1減らし忘れた", "エ": "十の位で百の位から1借りたのに，百の位を1減らし忘れた", "オ": "引く数の□を引かれる数と取り違え，823 ＋ 457 とした"}, "k": "□ は引く数なので，□ ＝ 823 － 457 で求める（457 に足すと 823 になる数）。", "r": "問6"}, {"no": 7, "ch": 1, "title": "引く数の□（4桁－3桁）", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "768 を 800 と見て引いたあと，多く引いた 32 を足すべきところを引いた", "エ": "一の位で十の位から1借りたのに，十の位を1減らし忘れた", "オ": "引く数の□を引かれる数と取り違え，2,041 ＋ 768 とした"}, "k": "□ は引く数なので，□ ＝ 2,041 － 768 で求める。2,041 － 768 ＝ 1,273（一の位・十の位・百の位で3回繰り下がる）。", "r": "問7"}, {"no": 8, "ch": 1, "title": "5000から引く□", "d": 2, "n": 5, "a": "イ", "x": {"ア": "2,367 を 2,400 と見て引いたあと，多く引いた 33 を足すべきところを引いた", "ウ": "百の位で千の位から1借りたのに，千の位を1減らし忘れた（5 － 2 ＝ 3 とした）", "エ": "どの位も 10 から引き，繰り下がりで上の位を減らすことを全部忘れた", "オ": "引く数の□を引かれる数と取り違え，5,000 ＋ 2,367 とした"}, "k": "□ は引く数なので，□ ＝ 5,000 － 2,367 で求める。0 が並ぶ数から引くときは，先に 4,999 － 2,367 ＝ 2,632 を出して 1 を足すと繰り下がりなしで 2,633 が出る。", "r": "問8"}, {"no": 9, "ch": 1, "title": "右辺にある引く数の□", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "3,150 を 3,200 と見て引いたあと，多く引いた 50 を足すべきところを引いた", "エ": "十の位で百の位から1借りたのに，百の位を1減らし忘れた", "オ": "引く数の□を引かれる数と取り違え，4,725 ＋ 3,150 とした"}, "k": "左右を入れ替えると 4,725 － □ ＝ 3,150 で，□ は引く数なので □ ＝ 4,725 － 3,150 で求める。", "r": "問9"}, {"no": 10, "ch": 1, "title": "繰り下がりの多い引く数の□", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "2,958 を 3,000 と見て引いたあと，多く引いた 42 を足すべきところを引いた", "エ": "一の位で十の位から1借りたのに，十の位を1減らし忘れた", "オ": "引く数の□を引かれる数と取り違え，7,034 ＋ 2,958 とした"}, "k": "□ は引く数なので，□ ＝ 7,034 － 2,958 で求める。速算なら 2,958 を 3,000 と見て 7,034 － 3,000 ＝ 4,034，多く引いた 42 を足して 4,076。", "r": "問10"}, {"no": 11, "ch": 1, "title": "答えが4桁になる引く数の□", "d": 2, "n": 5, "a": "ウ", "x": {"イ": "395 を 400 と見て引いたあと，多く引いた 5 を足すべきところを引いた", "エ": "一の位で十の位から1借りたのに，十の位を1減らし忘れた", "オ": "引く数の□を引かれる数と取り違え，8,012 ＋ 395 とした"}, "k": "□ は引く数なので，□ ＝ 8,012 － 395 で求める。速算なら 395 を 400 と見て 8,012 － 400 ＝ 7,612，多く引いた 5 を足して 7,617。", "r": "問11"}, {"no": 12, "ch": 1, "title": "3項の式で引く数の□", "d": 3, "n": 5, "a": "エ", "x": {"ア": "517 を足し忘れて 389 － 178 とした", "イ": "906 の一の位の 6 を落とし，900 － 178 とした", "ウ": "178 を 180 と見て引いたあと，多く引いた 2 を足すべきところを引いた", "オ": "一の位で十の位から1借りたのに，十の位を1減らし忘れた"}, "k": "先に 389 ＋ 517 ＝ 906 を計算すると 906 － □ ＝ 178 になり，□ は引く数なので □ ＝ 906 － 178 で求める。", "r": "問12"}, {"no": 13, "ch": 1, "title": "引いて足す3項の式", "d": 3, "n": 5, "a": "オ", "x": {"ア": "385 を足し忘れて 1,204 － 976 とした", "イ": "1,589 － 976 で 976 を 1,000 と見て引いたあと，多く引いた 24 を足すべきところを引いた", "ウ": "1,204 － □ ＝ 591 まで出して，□ を求めずに 591 を答えた"}, "k": "＋385 を右辺へ移すと 1,204 － □ ＝ 976 － 385 ＝ 591 になり，□ は引く数なので □ ＝ 1,204 － 591 ＝ 613。", "r": "問13"}, {"no": 14, "ch": 1, "title": "2回引いた式の□", "d": 3, "n": 5, "a": "オ", "x": {"ア": "足して戻すべき 658 と 1,237 を，両方とも引いた", "イ": "658 は足して戻したが，1,237 は引いてしまった", "ウ": "2,405 ＋ 1,895 で，十の位の繰り上がりを百の位に足し忘れた", "エ": "2,405 ＋ 1,895 で，一の位の繰り上がりを十の位に足し忘れた"}, "k": "引いた 658 と 1,237 を右辺へ戻して，□ ＝ 2,405 ＋ 658 ＋ 1,237 で求める。", "r": "問14"}, {"no": 15, "ch": 1, "title": "3000から2回引く式の□", "d": 3, "n": 5, "a": "ア", "x": {"イ": "3,000 － 2,125 で，十の位で百の位から1借りたのに百の位を減らし忘れた", "ウ": "846 を引き忘れて 3,000 － 1,279 とした", "エ": "846 ＋ 1,279 ＝ 2,125 を出したところで止め，3,000 から引かなかった", "オ": "846 を右辺へ移すとき符号を誤り，3,000 － 1,279 ＋ 846 とした"}, "k": "□ と 846 はどちらも引く数なので，□ ＝ 3,000 － 846 － 1,279 で求める。", "r": "問15"}, {"no": 16, "ch": 2, "title": "2桁×2桁の□", "d": 1, "n": 5, "a": "エ", "x": {"ア": "27 × 50 ＝ 1,350 の残り 243 を 27 で割り忘れ，十の位の 50 だけ答えた", "オ": "割るべきところを掛けた（1,593 × 27）"}, "k": "□ ＝ 1,593 ÷ 27 で求める。27 × 50 ＝ 1,350，残り 1,593 － 1,350 ＝ 243 ＝ 27 × 9 なので □ ＝ 59。", "r": "問16"}, {"no": 17, "ch": 2, "title": "3桁×1桁の□", "d": 1, "n": 5, "a": "ア", "x": {"ウ": "8 ＝ 2 × 2 × 2 として 2 で3回割るところを，2回でやめた", "エ": "割るべきところを引いた（2,936 － 8）", "オ": "割るべきところを掛けた（2,936 × 8）"}, "k": "□ ＝ 2,936 ÷ 8 で求める。8 ＝ 2 × 2 × 2 なので，2 で3回割ると 2,936 → 1,468 → 734 → 367。", "r": "問17"}, {"no": 18, "ch": 2, "title": "割られる数の□", "d": 1, "n": 5, "a": "オ", "x": {"ア": "掛けるべきところを引いた（63 － 14）", "イ": "掛けるべきところを足した（63 ＋ 14）", "ウ": "14 × 60 を 14 × 6 ＝ 84 と位を誤り，84 ＋ 42 とした", "エ": "63 × 4 ＝ 252 だけ計算し，63 × 10 を足し忘れた"}, "k": "□ は割られる数なので，□ ＝ 63 × 14 で求める。63 × 10 ＝ 630 と 63 × 4 ＝ 252 を足して 882。", "r": "問18"}, {"no": 19, "ch": 2, "title": "割られる数の□", "d": 1, "n": 5, "a": "ウ", "x": {"ア": "156 × 24 の筆算で，156 × 2 の段を1けた左にずらさずに足した（312 ＋ 624）", "イ": "24 ＝ 25 － 1 の速算で，156 × 25 ＝ 3,900 から 156 を2つ分引いた（引くのは1つ分）", "エ": "24 を 25 とみて 156 × 25 ＝ 3,900 を出し，156 を引き忘れた"}, "k": "□ ＝ 156 × 24 で求める。156 × 24 ＝ 156 × 25 － 156 ＝ 3,900 － 156 ＝ 3,744。", "r": "問19"}, {"no": 20, "ch": 2, "title": "商に0が立つ□", "d": 1, "n": 5, "a": "イ", "x": {"ア": "4,738 ÷ 46 の筆算で，13 が 46 で割れないところで商に 0 を立て忘れた", "エ": "割るべきところを引いた（4,738 － 46）", "オ": "割るべきところを掛けた（4,738 × 46）"}, "k": "□ ＝ 4,738 ÷ 46 で求める。47 ÷ 46 ＝ 1 あまり 1，次の 13 は 46 より小さいので商に 0 を立て，138 ÷ 46 ＝ 3 で □ ＝ 103。", "r": "問20"}, {"no": 21, "ch": 2, "title": "掛けられる数の□", "d": 1, "n": 5, "a": "ウ", "x": {"イ": "531 ÷ 64 ＝ 8 あまり 19 のあと，あまりの 19 を忘れて次の 2 だけを 64 で割り，商の一の位を 0 とした", "エ": "64 ＝ 8 × 8 なのに，8 で1回だけ割って止めた", "オ": "割るべきところを引いた（5,312 － 64）"}, "k": "□ ＝ 5,312 ÷ 64 で求める。64 ＝ 8 × 8 なので，5,312 ÷ 8 ＝ 664，664 ÷ 8 ＝ 83 で □ ＝ 83。", "r": "問21"}, {"no": 22, "ch": 2, "title": "割られる数の□（速算）", "d": 1, "n": 5, "a": "オ", "x": {"ア": "掛けるべきところを足した（375 ＋ 16）", "イ": "375 × 16 の筆算で，十の位の 1 を掛け忘れて 375 × 6 だけにした", "ウ": "16 ＝ 8 × 2 に分けて 375 × 8 ＝ 3,000 で止め，× 2 をし忘れた"}, "k": "□ ＝ 375 × 16 で求める。375 × 8 ＝ 3,000 なので，375 × 16 ＝ 3,000 × 2 ＝ 6,000。", "r": "問22"}, {"no": 23, "ch": 2, "title": "割る数の□", "d": 2, "n": 5, "a": "エ", "x": {"ア": "48 × 80 ＝ 3,840 の残り 336 を 48 で割り忘れ，80 だけ答えた", "オ": "割る数の□を割られる数と取り違え，4,176 × 48 とした"}, "k": "□ は割る数なので，□ ＝ 4,176 ÷ 48 で求める。48 × 80 ＝ 3,840，残り 4,176 － 3,840 ＝ 336 ＝ 48 × 7 なので □ ＝ 87。", "r": "問23"}, {"no": 24, "ch": 2, "title": "125で割り切れる□", "d": 2, "n": 5, "a": "ア", "x": {"イ": "125 を 100 と見て 9,000 ÷ 100 とした", "ウ": "125 ＝ 25 × 5 のうち 25 でだけ割り，5 で割り忘れた", "エ": "割るべきところを引いた（9,000 － 125）", "オ": "割る数の□を割られる数と取り違え，9,000 × 125 とした"}, "k": "□ は割る数なので，□ ＝ 9,000 ÷ 125 で求める。125 × 8 ＝ 1,000 を使うと，9,000 ÷ 125 ＝ 9 × 8 ＝ 72。", "r": "問24"}, {"no": 25, "ch": 2, "title": "割る数の□", "d": 2, "n": 5, "a": "ア", "x": {"ウ": "72 ＝ 8 × 9 に分けて 8 で割ったあと，9 で割り忘れた", "エ": "割るべきところを引いた（4,320 － 72）", "オ": "割る数が□なのに，割られる数の□と同じ向きで掛けた（4,320 × 72）"}, "k": "割る数が□なので，□ ＝ 4,320 ÷ 72 と割り算に直す。4,320 ÷ 8 ＝ 540，540 ÷ 9 ＝ 60 なので □ ＝ 60。", "r": "問25"}, {"no": 26, "ch": 2, "title": "割る数の□（2けたの商）", "d": 2, "n": 5, "a": "ア", "x": {"ウ": "商の 93 に余計な 0 を付けて，けたを1つ多くした", "エ": "割るべきところを足した（7,812 ＋ 84）", "オ": "割る数が□なのに掛けた（7,812 × 84）"}, "k": "□ ＝ 7,812 ÷ 84 と割り算に直す。84 × 90 ＝ 7,560，残り 7,812 － 7,560 ＝ 252 ＝ 84 × 3 なので □ ＝ 93。", "r": "問26"}, {"no": 27, "ch": 2, "title": "割る数の□（3けたの答え）", "d": 2, "n": 5, "a": "ア", "x": {"ウ": "12 ＝ 3 × 4 に分けて 3 で割ったあと，4 で割り忘れた", "エ": "12 を 10 ＋ 2 に分けて 8,700 ÷ 10 と 8,700 ÷ 2 を足した（割る数は足し算に分けられない）", "オ": "割る数が□なのに掛けた（8,700 × 12）"}, "k": "□ ＝ 8,700 ÷ 12 と直す。8,700 ÷ 4 ＝ 2,175，2,175 ÷ 3 ＝ 725 なので □ ＝ 725。", "r": "問27"}, {"no": 28, "ch": 2, "title": "割る数の□（2倍して割る）", "d": 2, "n": 5, "a": "エ", "x": {"ア": "35 を 2 倍して 70 で割ったのに，割られる数を 2 倍し忘れた（2,940 ÷ 70）", "オ": "割る数が□なのに掛けた（2,940 × 35）"}, "k": "□ ＝ 2,940 ÷ 35 と直す。割られる数と割る数を両方 2 倍して 5,880 ÷ 70 ＝ 84 とすると割りやすい。", "r": "問28"}, {"no": 29, "ch": 2, "title": "割って掛ける式の□", "d": 3, "n": 5, "a": "オ", "x": {"ア": "÷ 7 を戻して 53 を出したあと，× 18 をし忘れた", "イ": "53 に 18 を掛けるべきところを足した", "ウ": "53 × 18 を 53 × 10 ＋ 53 × 8 に分けたとき，53 × 10 を 53 と書いた（53 ＋ 424）"}, "k": "後ろから順に戻す。× 7 を戻して 371 ÷ 7 ＝ 53，÷ 18 を戻して □ ＝ 53 × 18 ＝ 954。", "r": "問29"}, {"no": 30, "ch": 2, "title": "掛けて割る式の□", "d": 3, "n": 5, "a": "エ", "x": {"ア": "96 ÷ 48 ＝ 2 で止め，35 を掛け忘れた", "イ": "96 × 35 ＝ 3,360 の 0 を落として 336 ÷ 48 とした", "オ": "割る数が□なのに，3,360 から 48 を引いた"}, "k": "□ ＝ 96 × 35 ÷ 48 と直す。先に 96 ÷ 48 ＝ 2 と約分すると，□ ＝ 2 × 35 ＝ 70。", "r": "問30"}, {"no": 31, "ch": 3, "title": "小数を掛けた数の□", "d": 1, "n": 5, "a": "ウ", "x": {"ア": "割るべきところを掛けた（5.34 × 0.6）", "イ": "割るべきところを足した（5.34 ＋ 0.6）", "オ": "0.6 を 0.06 とみて小数点を1つずらした（534 ÷ 6）"}, "k": "□ ＝ 5.34 ÷ 0.6 で求める。両方を 10 倍して 53.4 ÷ 6 ＝ 8.9。", "r": "問31"}, {"no": 32, "ch": 3, "title": "小数を引いた数の□", "d": 1, "n": 5, "a": "エ", "x": {"ア": "足すべきところを，大きいほうから小さいほうを引いた（3.75 － 2.68）", "ウ": "3.75 ＋ 2.68 の筆算で，繰り上がりを2回とも忘れた", "オ": "答えの小数点を1つ右にずらした"}, "k": "□ ＝ 2.68 ＋ 3.75 で求める。0.68 ＋ 0.75 ＝ 1.43，2 ＋ 3 ＝ 5 で，合わせて □ ＝ 6.43。", "r": "問32"}, {"no": 33, "ch": 3, "title": "0.08を掛けた数の□", "d": 1, "n": 5, "a": "オ", "x": {"ア": "割るべきところを掛けた（3.6 × 0.08）", "イ": "割るべきところを引いた（3.6 － 0.08）", "ウ": "0.08 を 0.8 と読んで小数点を1つずらした"}, "k": "□ ＝ 3.6 ÷ 0.08 で求める。両方を 100 倍して 360 ÷ 8 ＝ 45。", "r": "問33"}, {"no": 34, "ch": 3, "title": "小数を足した数の□", "d": 1, "n": 5, "a": "オ", "x": {"ア": "答えの小数点を1つ左にずらした", "イ": "4.86 ＝ 5 － 0.14 として 5 を引いたあと，0.14 を足すところを引いた", "ウ": "7.2 を 7.02 と右端でそろえて引いた（小数点の位置をそろえていない）"}, "k": "□ ＝ 7.2 － 4.86 で求める。7.2 を 7.20 と小数点の位置をそろえて，7.20 － 4.86 ＝ 2.34。", "r": "問34"}, {"no": 35, "ch": 3, "title": "小数第2位までの引き算の□", "d": 1, "n": 5, "a": "オ", "x": {"ア": "7.55 の小数点の位置を1つ左にずらした", "イ": "足して戻すところを，5.07 － 2.48 と引いてしまった", "エ": "小数第2位 7 ＋ 8 ＝ 15 の繰り上がり 1 を小数第1位に足し忘れた"}, "k": "□ － 2.48 ＝ 5.07 なので，□ ＝ 5.07 ＋ 2.48 と足して戻す。", "r": "問35"}, {"no": 36, "ch": 3, "title": "1.2 倍の□", "d": 1, "n": 5, "a": "エ", "x": {"ア": "4.5 の小数点の位置を1つ左にずらした", "ウ": "割るべきところを，5.4 － 1.2 と引いてしまった", "オ": "割るべきところを，5.4 × 1.2 と掛けてしまった"}, "k": "□ ＝ 5.4 ÷ 1.2 で求める。両方を 10 倍して 54 ÷ 12 ＝ 4.5。", "r": "問36"}, {"no": 37, "ch": 3, "title": "0.25で割った数の□", "d": 2, "n": 5, "a": "イ", "x": {"ア": "0.25 を 0.025 として小数点を1つずらした", "ウ": "0.25 を 0.5 と取り違えて 3.6 × 0.5 とした", "エ": "掛けるべきところを足した（3.6 ＋ 0.25）", "オ": "掛けるべきところを割った（3.6 ÷ 0.25）"}, "k": "□ ＝ 3.6 × 0.25 で求める。0.25 ＝ 1/4 なので，3.6 × 0.25 ＝ 3.6 ÷ 4 ＝ 0.9。", "r": "問37"}, {"no": 38, "ch": 3, "title": "整数を割る小数の□", "d": 2, "n": 5, "a": "イ", "x": {"ア": "割る数と割られる数を逆にして 2.4 ÷ 6 とした", "ウ": "割るべきところを引いた（6 － 2.4）", "エ": "割る数が□なのに掛けた（6 × 2.4）", "オ": "6 を 60 として小数点を1つずらした"}, "k": "割る数が□なので，□ ＝ 6 ÷ 2.4 と直す。両方を 10 倍して 60 ÷ 24 ＝ 2.5。", "r": "問38"}, {"no": 39, "ch": 3, "title": "商が小数になる割る数の□", "d": 2, "n": 5, "a": "エ", "x": {"ア": "割る数が□なのに掛けた（7.2 × 0.45）", "イ": "割るべきところを引いた（7.2 － 0.45）", "ウ": "割るべきところを足した（7.2 ＋ 0.45）", "オ": "7.2 を 72 として小数点を1つずらした"}, "k": "割る数が□なので，□ ＝ 7.2 ÷ 0.45 と直す。両方を 100 倍して 720 ÷ 45 ＝ 16。", "r": "問39"}, {"no": 40, "ch": 3, "title": "引く数の□（小数）", "d": 2, "n": 5, "a": "ア", "x": {"ウ": "2.45 － 0.87 の筆算で，繰り下がりをせずに各位の大きいほうから小さいほうを引いた", "エ": "引く数が□なのに足した（2.45 ＋ 0.87）", "オ": "答えの小数点を1つ右にずらした"}, "k": "引く数が□なので，□ ＝ 2.45 － 0.87 と直す。2.45 － 0.8 ＝ 1.65，1.65 － 0.07 ＝ 1.58 と2回に分けて引く。", "r": "問40"}, {"no": 41, "ch": 3, "title": "割る数が□の小数の割り算", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "420 ÷ 35 ＝ 12 の小数点の位置を1つずらした", "イ": "割る数が□なのに，4.2 × 0.35 と掛けてしまった"}, "k": "割る数が□なので，□ ＝ 4.2 ÷ 0.35 と，割られる数を答えで割る。両方を 100 倍して 420 ÷ 35 ＝ 12。", "r": "問41"}, {"no": 42, "ch": 3, "title": "0.06 で割った□", "d": 2, "n": 5, "a": "イ", "x": {"ア": "0.27 の小数点の位置を1つ左にずらした（小数点以下の桁数を数え違えた）", "エ": "掛けて戻すところを，4.5 － 0.06 と引いてしまった", "オ": "掛けて戻すところを，4.5 ÷ 0.06 と割ってしまった"}, "k": "□ ＝ 4.5 × 0.06 と掛けて戻す。45 × 6 ＝ 270 で，小数点以下の桁数は 4.5 の1桁と 0.06 の2桁を合わせて3桁なので 0.270 ＝ 0.27。", "r": "問42"}, {"no": 43, "ch": 3, "title": "引く数が□の小数の引き算", "d": 2, "n": 5, "a": "ア", "x": {"イ": "小数第1位で，小数第2位へ貸した 1 を引き忘れた（繰り下がりの誤り）", "ウ": "一の位で，小数第1位へ貸した 1 を引き忘れた（繰り下がりの誤り）", "エ": "引く数が□なのに，6.03 ＋ 2.86 と足してしまった", "オ": "3.17 の小数点の位置を1つ右にずらした"}, "k": "引く数が□なので，□ ＝ 6.03 － 2.86 と，引かれる数から答えを引く。", "r": "問43"}, {"no": 44, "ch": 3, "title": "小数を2回掛けた式の□", "d": 3, "n": 5, "a": "ウ", "x": {"ア": "割るべきところを両方とも掛けた（0.36 × 0.25 × 0.4）", "イ": "0.4 で割ったあと，0.25 で割り忘れた", "オ": "0.25 × 0.4 を 0.01 として小数点を1つずらした"}, "k": "先に 0.25 × 0.4 ＝ 0.1 とまとめると，式は 0.1 × □ ＝ 0.36 になる。□ ＝ 0.36 ÷ 0.1 ＝ 3.6。", "r": "問44"}, {"no": 45, "ch": 3, "title": "割って掛ける小数の式の□", "d": 3, "n": 5, "a": "イ", "x": {"ア": "式の数をすべて掛けた（4.8 × 0.5 × 0.6）", "ウ": "割る数が□なのに，割られる数の□と同じ向きで 0.6 ÷ 0.5 × 4.8 とした", "エ": "× 0.5 を戻し忘れて 4.8 ÷ 0.6 とした", "オ": "4.8 を 48 として小数点を1つずらした"}, "k": "後ろから戻す。× 0.5 を戻して 4.8 ÷ □ ＝ 0.6 ÷ 0.5 ＝ 1.2，割る数の□は □ ＝ 4.8 ÷ 1.2 ＝ 4。", "r": "問45"}, {"no": 46, "ch": 4, "title": "分数を掛けた□", "d": 1, "n": 5, "a": "エ", "x": {"ア": "割るべきところを，5/6 － 3/4 と引いてしまった", "イ": "割り算で逆数にし忘れ，5/6 × 3/4 と掛けた", "ウ": "割られる数と割る数を逆にし，3/4 ÷ 5/6 とした", "オ": "割るべきところを，5/6 ＋ 3/4 と足してしまった"}, "k": "□ ＝ 5/6 ÷ 3/4 で，割る分数は逆数にして掛ける。5/6 × 4/3 ＝ 20/18 ＝ 10/9。", "r": "問46"}, {"no": 47, "ch": 4, "title": "分数を足した□", "d": 1, "n": 5, "a": "ア", "x": {"エ": "通分せずに分子どうし・分母どうしを引いた（9/9 ＝ 1）", "オ": "引いて戻すところを，11/12 ＋ 2/3 と足してしまった"}, "k": "□ ＝ 11/12 － 2/3 と引いて戻す。2/3 ＝ 8/12 に通分して 11/12 － 8/12 ＝ 3/12 ＝ 1/4。", "r": "問47"}, {"no": 48, "ch": 4, "title": "分数で割った□", "d": 1, "n": 5, "a": "ア", "x": {"ウ": "掛けて戻すところを，3/8 ÷ 4/9 と割ってしまった", "エ": "掛けて戻すところを，4/9 ÷ 3/8 と逆向きに割ってしまった", "オ": "4/9 の分子 4 だけを掛け，分母の 9 で割るのを忘れた"}, "k": "□ ＝ 3/8 × 4/9 と，割った数を掛けて戻す。先に 4 と 8，3 と 9 を約分して 1/2 × 1/3 ＝ 1/6。", "r": "問48"}, {"no": 49, "ch": 4, "title": "分数を引いた□", "d": 1, "n": 5, "a": "ウ", "x": {"ア": "足して戻すところを，5/12 － 3/8 と引いてしまった", "オ": "引き算を戻すのに，5/12 ÷ 3/8 と割ってしまった"}, "k": "□ ＝ 5/12 ＋ 3/8 と足して戻す。分母を 24 にそろえて 10/24 ＋ 9/24 ＝ 19/24。", "r": "問49"}, {"no": 50, "ch": 4, "title": "答えが整数になる分数の掛け算", "d": 1, "n": 5, "a": "エ", "x": {"ア": "14 × 10/7 のうち 14 ÷ 7 だけを計算し，10 を掛け忘れた", "イ": "割り算で逆数にし忘れ，14 × 7/10 と掛けた", "オ": "14 × 10/7 のうち 14 × 10 だけを計算し，7 で割り忘れた"}, "k": "□ ＝ 14 ÷ 7/10 ＝ 14 × 10/7 と逆数を掛ける。14 ÷ 7 ＝ 2 を先に計算して 2 × 10 ＝ 20。", "r": "問50"}, {"no": 51, "ch": 4, "title": "右辺が□の分数の割り算", "d": 1, "n": 5, "a": "イ", "x": {"ア": "割る分数を逆数にし忘れ，2/3 × 4/5 と掛けた", "エ": "割られる数と割る数を逆にし，4/5 ÷ 2/3 とした"}, "k": "□が右辺にあるので，左辺をそのまま計算する。2/3 ÷ 4/5 ＝ 2/3 × 5/4 ＝ 10/12 ＝ 5/6。", "r": "問51"}, {"no": 52, "ch": 4, "title": "割る数が□の分数の割り算", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "割り算を戻すところを，9/10 － 3/5 と引いてしまった", "イ": "割る数が□なのに，3/5 × 9/10 と掛けてしまった", "オ": "割る数が□なのに通常の向きで計算し，9/10 ÷ 3/5 とした"}, "k": "割る数が□なので，□ ＝ 3/5 ÷ 9/10 と，割られる数を答えで割る。3/5 × 10/9 ＝ 30/45 ＝ 2/3。", "r": "問52"}, {"no": 53, "ch": 4, "title": "引く数が□の分数の引き算", "d": 2, "n": 5, "a": "イ", "x": {"ア": "分母を 12 にそろえるとき 5/6 の分子を 2 倍し忘れ，5/12 － 3/12 とした", "エ": "引く数が□なのに，5/6 ＋ 1/4 と足してしまった"}, "k": "引く数が□なので，□ ＝ 5/6 － 1/4 と，引かれる数から答えを引く。分母を 12 にそろえて 10/12 － 3/12 ＝ 7/12。", "r": "問53"}, {"no": 54, "ch": 4, "title": "整数を□で割る式", "d": 2, "n": 5, "a": "エ", "x": {"ア": "割る数が□なのに通常の向きで計算し，6/7 ÷ 4 とした", "イ": "4 × 7/6 のうち 4 ÷ 6 だけを計算し，7 を掛け忘れた", "ウ": "割る数が□なのに，4 × 6/7 と掛けてしまった", "オ": "4 × 7/6 のうち 4 × 7 だけを計算し，6 で割り忘れた"}, "k": "割る数が□なので，□ ＝ 4 ÷ 6/7 と，割られる数を答えで割る。4 × 7/6 ＝ 28/6 ＝ 14/3。", "r": "問54"}, {"no": 55, "ch": 4, "title": "約分が効く分数の掛け算", "d": 2, "n": 5, "a": "オ", "x": {"ア": "28 と 14 の約分で出た 2 を分母の側に置き，3/5 × 1/2 とした", "イ": "割り算で逆数にし忘れ，9/14 × 15/28 と掛けた", "ウ": "割られる数と割る数を逆にし，15/28 ÷ 9/14 とした"}, "k": "□ ＝ 9/14 ÷ 15/28 ＝ 9/14 × 28/15 と逆数を掛ける。", "r": "問55"}, {"no": 56, "ch": 4, "title": "整数から□を引く式", "d": 2, "n": 5, "a": "イ", "x": {"エ": "7/4 を 1 と 3/4 に分け，3 － 1 ＝ 2 に 3/4 を引かずに足した", "オ": "引く数が□なのに，3 ＋ 7/4 と足してしまった"}, "k": "引く数が□なので，□ ＝ 3 － 7/4 と，引かれる数から答えを引く。3 ＝ 12/4 として 12/4 － 7/4 ＝ 5/4。", "r": "問56"}, {"no": 57, "ch": 4, "title": "割ってから引いた□", "d": 3, "n": 5, "a": "ウ", "x": {"ア": "「－ 2」を戻すとき足さずに 2 － 1/3 と引いてしまった", "エ": "戻す順序を逆にし，先に 3/5 を掛けてから 2 を足した", "オ": "割り算を戻すところを，3/5 で割ってしまった"}, "k": "後から行った「－ 2」から先に戻す。□ ÷ 3/5 ＝ 1/3 ＋ 2 ＝ 7/3，□ ＝ 7/3 × 3/5 ＝ 7/5。", "r": "問57"}, {"no": 58, "ch": 4, "title": "整数から分数の積を引く式", "d": 3, "n": 5, "a": "オ", "x": {"ア": "掛け算を先にせず (2 － □) × 4/9 と左から計算した", "イ": "最後の割り算で逆数にし忘れ，4/3 × 4/9 と掛けた", "ウ": "途中の □ × 4/9 ＝ 4/3 で止め，4/9 で割るのを忘れた"}, "k": "掛け算が先なので，□ × 4/9 をひとまとまりの引く数と見る。□ × 4/9 ＝ 2 － 2/3 ＝ 4/3，□ ＝ 4/3 ÷ 4/9 ＝ 4/3 × 9/4 ＝ 3。", "r": "問58"}, {"no": 59, "ch": 4, "title": "割ってから足した□", "d": 3, "n": 5, "a": "ア", "x": {"イ": "途中の □ ÷ 5/6 ＝ 5/4 で止め，5/6 を掛けるのを忘れた", "ウ": "割り算を戻すところを，5/4 ÷ 5/6 と割ってしまった", "エ": "「＋ 3/4」を戻すとき引かずに 2 ＋ 3/4 と足してしまった", "オ": "足し算を先にし，□ ÷ (5/6 ＋ 3/4) ＝ 2 として解いた"}, "k": "まず「＋ 3/4」を戻して □ ÷ 5/6 ＝ 2 － 3/4 ＝ 5/4，次に割り算を戻して □ ＝ 5/4 × 5/6 ＝ 25/24。", "r": "問59"}, {"no": 60, "ch": 4, "title": "掛けて割った□", "d": 3, "n": 5, "a": "オ", "x": {"ア": "4/7 を戻すとき逆数にし忘れ，9/7 × 2/3 × 4/7 と掛けた", "イ": "途中の 4/7 × □ ＝ 6/7 で止め，4/7 で割るのを忘れた", "ウ": "2つの戻し方をどちらも逆にし，9/7 × 3/2 × 4/7 とした"}, "k": "最後の「÷ 2/3」から戻すと 4/7 × □ ＝ 9/7 × 2/3 ＝ 6/7，次に □ ＝ 6/7 ÷ 4/7 ＝ 6/7 × 7/4 ＝ 6/4 ＝ 3/2。", "r": "問60"}, {"no": 61, "ch": 5, "title": "割合から元の量を求める", "d": 1, "n": 5, "a": "オ", "x": {"ア": "35% を 0.35 でなく 35 として割った（84 ÷ 35）", "イ": "割るべきところを掛けた（84 × 0.35）", "ウ": "残りの 65% を掛けた（84 × 0.65）", "エ": "35% 増しと取り違えた（84 × 1.35）"}, "k": "□ ＝ 84 ÷ 0.35 で求める。両方を100倍して 8,400 ÷ 35 ＝ 240。", "r": "問61"}, {"no": 62, "ch": 5, "title": "何%にあたるかを求める", "d": 1, "n": 5, "a": "イ", "x": {"ア": "100 を掛けて%に直すのを忘れた（54 ÷ 360 ＝ 0.15）", "エ": "位取りを誤り 54 ÷ 36 で計算した", "オ": "割るべきところを掛けた（360 × 0.54）"}, "k": "□ ＝ 54 ÷ 360 × 100 で求める。54 ÷ 360 ＝ 0.15 なので □ ＝ 15。", "r": "問62"}, {"no": 63, "ch": 5, "title": "百分率を掛ける", "d": 1, "n": 5, "a": "イ", "x": {"ア": "15% を 0.015 とした（小数点の位置ずれ）", "オ": "残りの 85% を求めた（140 × 0.85）"}, "k": "□ ＝ 140 × 0.15 を計算する。140 の 10% は 14，5% はその半分の 7 なので 14 ＋ 7 ＝ 21。", "r": "問63"}, {"no": 64, "ch": 5, "title": "分数を百分率に直す", "d": 1, "n": 5, "a": "エ", "x": {"ア": "100 でなく 10 を掛けた（小数点の位置ずれ）", "オ": "残りの割合 33/40 を%に直した"}, "k": "分数を%に直すには 100 を掛ける。□ ＝ 7/40 × 100 ＝ 700 ÷ 40 ＝ 17.5。", "r": "問64"}, {"no": 65, "ch": 5, "title": "%の%を逆算する", "d": 1, "n": 5, "a": "ウ", "x": {"ア": "40% を 4 として割った（小数点の位置ずれ）", "イ": "割るべきところを掛けた（14 × 0.4）", "オ": "%どうしを足した（14 ＋ 40）"}, "k": "□ ＝ 14 ÷ 0.4 で求める。両方を10倍して 140 ÷ 4 ＝ 35。確かめ：35% の 40% は 0.35 × 0.4 ＝ 0.14 で 14%。", "r": "問65"}, {"no": 66, "ch": 5, "title": "100%を超える割合", "d": 1, "n": 5, "a": "ウ", "x": {"ア": "160% を 16 として割った（小数点の位置ずれ）", "エ": "割るべきところを掛けた（312 × 1.6）", "オ": "160% から 100% を引いた 60% で割った（312 ÷ 0.6）"}, "k": "□ ＝ 312 ÷ 1.6 で求める。両方を10倍して 3,120 ÷ 16 ＝ 195。", "r": "問66"}, {"no": 67, "ch": 5, "title": "25%増しの前の量", "d": 1, "n": 5, "a": "ア", "x": {"エ": "割るべきところを掛けた（450 × 1.25）", "オ": "25% 増しを 25% 減と取り違え，0.75 で割った"}, "k": "□ ＝ 450 ÷ 1.25 で求める。1.25 ＝ 5/4 なので 450 × 4/5 ＝ 360。", "r": "問67"}, {"no": 68, "ch": 5, "title": "15%減の前の量", "d": 1, "n": 5, "a": "オ", "x": {"ア": "0.85 を 8.5 として割った（小数点の位置ずれ）", "イ": "減った分だけを求めた（357 × 0.15）", "ウ": "割るべきところを掛けた（357 × 0.85）", "エ": "減った 15% を足し戻した（357 × 1.15，基準の取り違え）"}, "k": "□ ＝ 357 ÷ 0.85 で求める。両方を100倍して 35,700 ÷ 85 ＝ 420。", "r": "問68"}, {"no": 69, "ch": 5, "title": "分数の何%か", "d": 2, "n": 5, "a": "エ", "x": {"ア": "100 を掛けて%に直すのを忘れた（3/4 ＝ 0.75）", "イ": "割るべきところを掛けた（3/5 × 9/20 ＝ 27/100）"}, "k": "□% ＝ 9/20 ÷ 3/5 ＝ 9/20 × 5/3 ＝ 3/4 で求める。3/4 ＝ 0.75 ＝ 75% なので □ ＝ 75。", "r": "問69"}, {"no": 70, "ch": 5, "title": "両辺に百分率がある式", "d": 2, "n": 5, "a": "エ", "x": {"ア": "割るべきところを掛けた（24 × 0.25）", "イ": "右辺の 60 の 40% を計算して終えた", "ウ": "割合を逆に使った（60 × 0.25 ÷ 0.4）"}, "k": "右辺は 60 × 0.4 ＝ 24。□ × 0.25 ＝ 24 なので □ ＝ 24 ÷ 0.25 ＝ 96。", "r": "問70"}, {"no": 71, "ch": 5, "title": "割る数が□の割合", "d": 2, "n": 5, "a": "オ", "x": {"ア": "28% を 28 として割った（小数点の位置ずれ）", "イ": "割る数が□なのに掛けた（126 × 0.28）", "ウ": "28% 増しと取り違えた（126 × 1.28）", "エ": "残りの 72% で割った（126 ÷ 0.72）"}, "k": "割る数が□なので □ ＝ 126 ÷ 0.28 で求める。両方を100倍して 12,600 ÷ 28 ＝ 450。", "r": "問71"}, {"no": 72, "ch": 5, "title": "増加率を求める", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "100 を掛けて%に直すのを忘れた（0.225）", "エ": "増えた量（392 － 320）をそのまま答えた", "オ": "1 を引き忘れた（392 ÷ 320 × 100）"}, "k": "1 ＋ □% ＝ 392 ÷ 320 ＝ 1.225 なので，□% ＝ 0.225 ＝ 22.5%。", "r": "問72"}, {"no": 73, "ch": 5, "title": "分数と%の2段の割合", "d": 3, "n": 5, "a": "オ", "x": {"ア": "割るべきところを両方掛けた（27 × 3/4 × 0.2）", "イ": "3/4 では割ったが 20% は掛けた", "エ": "20% では割ったが 3/4 は掛けた"}, "k": "3/4 の 20% は 3/4 × 1/5 ＝ 3/20 なので，□ ＝ 27 ÷ 3/20 ＝ 27 × 20/3 で求める。", "r": "問73"}, {"no": 74, "ch": 5, "title": "減少率を求める", "d": 3, "n": 5, "a": "イ", "x": {"ア": "100 を掛けて%に直すのを忘れた（0.2）", "ウ": "減った量 130 を減ったあとの 520 で割った（基準の取り違え）", "エ": "520 ÷ 650 ＝ 0.8 の残りの割合 80% を答えた", "オ": "減った量（650 － 520）をそのまま答えた"}, "k": "1 － □% ＝ 520 ÷ 650 ＝ 0.8 なので，□% ＝ 1 － 0.8 ＝ 0.2 ＝ 20%。", "r": "問74"}, {"no": 75, "ch": 5, "title": "増加率の式から元に戻す", "d": 3, "n": 5, "a": "エ", "x": {"ア": "増えた分（240 × 0.15）だけを答え，240 を足し忘れた", "イ": "15% を引いた（240 × 0.85）", "ウ": "15% を 15 として足した（240 ＋ 15）"}, "k": "□ － 240 ＝ 240 × 0.15 ＝ 36 なので，□ ＝ 240 ＋ 36 ＝ 276。まとめて □ ＝ 240 × 1.15 としてもよい。", "r": "問75"}, {"no": 76, "ch": 6, "title": "掛け算を先に", "d": 1, "n": 5, "a": "エ", "x": {"ア": "掛け算を先にせず，(□ ＋ 25) × 16 と左から計算した", "イ": "25 × 16 の値 400 をそのまま答えにした", "オ": "足し算を戻すときに引かずに足した"}, "k": "掛け算を先に計算して 25 × 16 ＝ 400，式は □ ＋ 400 ＝ 1,000 になる。□ ＝ 1,000 － 400 ＝ 600。", "r": "問76"}, {"no": 77, "ch": 6, "title": "割り算を先に", "d": 1, "n": 5, "a": "エ", "x": {"ア": "－ 13 を戻すときに足さずに引いた", "ウ": "156 ÷ 12 を 12 × 12 ＝ 144 で止めて商を 12 とした（残りの 12 を見落とした）", "オ": "割り算を先にせず，(□ － 156) ÷ 12 と左から計算した"}, "k": "割り算を先に計算して 156 ÷ 12 ＝ 13，式は □ － 13 ＝ 45 になる。□ ＝ 45 ＋ 13 ＝ 58。", "r": "問77"}, {"no": 78, "ch": 6, "title": "積から引く数", "d": 1, "n": 5, "a": "ア", "x": {"イ": "322 － 187 の筆算で，十の位の繰り下がりを忘れた", "エ": "23 × 14 ＝ 322 をそのまま答えにした", "オ": "引く数の□なのに 322 ＋ 187 と足した"}, "k": "掛け算を先に計算して 23 × 14 ＝ 322，式は 322 － □ ＝ 187。□ は引く数なので □ ＝ 322 － 187 ＝ 135。", "r": "問78"}, {"no": 79, "ch": 6, "title": "かっこの外から戻す", "d": 2, "n": 5, "a": "ア", "x": {"ウ": "先に 378 から 27 を引いてから 6 で割った（戻す順序の誤り）", "エ": "378 ÷ 6 ＝ 63 で止めて 27 を引き忘れた", "オ": "27 を引くべきところを足した"}, "k": "□ ＋ 27 ＝ 378 ÷ 6 ＝ 63 なので，□ ＝ 63 － 27 ＝ 36。外側の × 6 から先に戻すのが逆算の順序。", "r": "問79"}, {"no": 80, "ch": 6, "title": "かっこの中に引き算", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "616 ÷ 14 ＝ 44 で止めて 35 を足し忘れた", "イ": "かっこを無視して 14 × □ － 35 ＝ 616 と解いた（651 ÷ 14）"}, "k": "□ － 35 ＝ 616 ÷ 14 ＝ 44 なので，□ ＝ 44 ＋ 35 ＝ 79。かっこの外の × 14 を先に戻してから，かっこの中を戻す。", "r": "問80"}, {"no": 81, "ch": 6, "title": "掛け算を先にまとめる", "d": 2, "n": 5, "a": "ア", "x": {"エ": "500 － 212 とするところを 500 ＋ 212 ＝ 712 とし，16 で割った（712 ÷ 16）", "オ": "500 － 212 ＝ 288 で止めて 16 で割り忘れた"}, "k": "掛け算が先なので 16 × □ を1つのかたまりと見る。16 × □ ＝ 500 － 212 ＝ 288，□ ＝ 288 ÷ 16 ＝ 18。", "r": "問81"}, {"no": 82, "ch": 6, "title": "掛けて足す式", "d": 2, "n": 5, "a": "イ", "x": {"ウ": "52 を引き忘れて 412 ÷ 8 とした", "エ": "52 を引くべきところを足した（464 ÷ 8）"}, "k": "□ × 8 ＝ 412 － 52 ＝ 360 なので，□ ＝ 360 ÷ 8 ＝ 45。足し算を先に戻し，次に掛け算を戻す。", "r": "問82"}, {"no": 83, "ch": 6, "title": "かっこの中の引く数", "d": 2, "n": 5, "a": "イ", "x": {"ア": "かっこを無視して 420 ÷ 7 を先に計算し，60 － □ ＝ 38 とした", "ウ": "38 × 7 の繰り上がり（5）を忘れて 216 とし，420 － 216 とした", "エ": "420 － □ ＝ 266 まで求め，最後に 420 から引くのを忘れた", "オ": "引く数の□なのに 420 ＋ 266 と足した"}, "k": "まず ÷ 7 を戻して 420 － □ ＝ 38 × 7 ＝ 266。□ は引く数なので □ ＝ 420 － 266 ＝ 154。", "r": "問83"}, {"no": 84, "ch": 6, "title": "割る数の□と引き算", "d": 2, "n": 5, "a": "ア", "x": {"イ": "戻す順序を誤り，480 ÷ 12 を先に計算してから 8 を引いた", "ウ": "－ 8 を戻し忘れて 480 ÷ □ ＝ 12 として解いた", "エ": "－ 8 を戻すときに足さずに引いた（12 － 8 ＝ 4 で割った）", "オ": "割る数の□なのに 480 × 20 と掛けた"}, "k": "まず － 8 を戻して 480 ÷ □ ＝ 12 ＋ 8 ＝ 20。□ は割る数なので □ ＝ 480 ÷ 20 ＝ 24。", "r": "問84"}, {"no": 85, "ch": 6, "title": "小数のかっこ", "d": 2, "n": 5, "a": "オ", "x": {"ア": "小数点の位置を1つずらした", "イ": "－ 2.4 を戻すときに足さずに引いた", "ウ": "× 0.5 を戻すときに割らずに掛けた（3.1 × 0.5 ＝ 1.55 に 2.4 を足した）", "エ": "□ － 2.4 ＝ 6.2 まで求め，2.4 を足し忘れた"}, "k": "× 0.5 を戻して □ － 2.4 ＝ 3.1 ÷ 0.5 ＝ 6.2，次に □ ＝ 6.2 ＋ 2.4 ＝ 8.6。", "r": "問85"}, {"no": 86, "ch": 6, "title": "分数の複合式", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "3/5 で割るときに逆数にせず，3/5 をそのまま掛けた", "イ": "3/5 × □ ＝ 5/8 まで求め，3/5 で割るのを忘れた", "エ": "戻す順序を誤り，先に 7/8 を 3/5 で割ってから 1/4 を引いた", "オ": "＋ 1/4 を戻すときに引かずに足した"}, "k": "まず ＋ 1/4 を戻して 3/5 × □ ＝ 7/8 － 1/4 ＝ 5/8。", "r": "問86"}, {"no": 87, "ch": 6, "title": "割る数がかっこの式", "d": 3, "n": 5, "a": "ア", "x": {"ウ": "504 ÷ 24 ＝ 21 で止めて 9 を引き忘れた", "エ": "9 を引くべきところを足した", "オ": "かっこを無視して 504 ÷ □ ＋ 9 ＝ 24 と解いた（504 ÷ 15）"}, "k": "割る数が (□ ＋ 9) なので，□ ＋ 9 ＝ 504 ÷ 24 ＝ 21，□ ＝ 21 － 9 ＝ 12。", "r": "問87"}, {"no": 88, "ch": 6, "title": "3段の演算を戻す", "d": 3, "n": 5, "a": "ウ", "x": {"ア": "÷ 4 を戻し忘れて 21 ＋ 18 ＝ 39 を 6 で割った", "イ": "－ 18 を戻すときに足さずに引いた（84 － 18 ＝ 66 を 6 で割った）", "エ": "戻す順序を誤り，84 を先に 6 で割ってから 18 を足した", "オ": "□ × 6 ＝ 102 まで求め，最後の ÷ 6 を忘れた"}, "k": "外側から戻す。÷ 4 を戻して □ × 6 － 18 ＝ 84，－ 18 を戻して □ × 6 ＝ 102，最後に □ ＝ 102 ÷ 6 ＝ 17。", "r": "問88"}, {"no": 89, "ch": 6, "title": "2重のかっこ", "d": 3, "n": 5, "a": "イ", "x": {"ア": "－ 12 を戻すときに足さずに引いた（56 － 12 ＝ 44）", "エ": "□ ＋ 6 ＝ 17 まで求め，6 を引くのを忘れた", "オ": "戻す順序を誤り，56 を先に 4 で割って 12 を足し（26），最後に 6 を引いた"}, "k": "外側から順に戻す。÷ 8 を戻して (□ ＋ 6) × 4 － 12 ＝ 56，－ 12 を戻して (□ ＋ 6) × 4 ＝ 68，× 4 を戻して □ ＋ 6 ＝ 17，よって □ ＝ 11。", "r": "問89"}, {"no": 90, "ch": 6, "title": "かっこ全体が割る数", "d": 3, "n": 5, "a": "イ", "x": {"ア": "小数点の位置を1つずらした", "ウ": "□ ＋ 0.6 ＝ 1.8 まで求め，0.6 を引き忘れた", "エ": "＋ 0.6 を戻すときに引かずに足した", "オ": "割る数の側に□があるのに 7.2 × 4 と掛けた"}, "k": "かっこ全体が割る数なので □ ＋ 0.6 ＝ 7.2 ÷ 4 ＝ 1.8。次に □ ＝ 1.8 － 0.6 ＝ 1.2。", "r": "問90"}, {"no": 91, "ch": 7, "title": "割る数の概算", "d": 1, "n": 5, "a": "ア", "x": {"イ": "概算で 0 を1つ多く付けた（桁の取り違え）", "ウ": "割り算を引き算と取り違えた（6,214 － 48.7）", "オ": "割る数の□なのに 6,214 × 48.7 と掛けた"}, "k": "□ は割る数なので □ ＝ 6,214 ÷ 48.7 で求める。6,214 を 6,000，48.7 を 50 とみると 6,000 ÷ 50 ＝ 120 で，正確には約 127.6。", "r": "問91"}, {"no": 92, "ch": 7, "title": "掛ける数の概算", "d": 1, "n": 5, "a": "イ", "x": {"ア": "割る向きを逆にした（41.8 ÷ 9,326）", "ウ": "概算で 0 を1つ多く付けた（桁の取り違え）", "エ": "掛け算を戻すのに割らずに引いた（9,326 － 41.8）", "オ": "割るべきところを掛けた（9,326 × 41.8）"}, "k": "□ ＝ 9,326 ÷ 41.8 で求める。9,326 を 9,000，41.8 を 40 とみると 9,000 ÷ 40 ＝ 225 で，正確には約 223.1。", "r": "問92"}, {"no": 93, "ch": 7, "title": "小数で割った元の数", "d": 1, "n": 5, "a": "ア", "x": {"イ": "÷ 0.62 を無視して 1,487 をそのまま見積もった", "ウ": "割り算の□を戻すのに掛けずに割った（1,487 ÷ 0.62）", "エ": "0.62 を 6.2 と見て桁を1つ多くした"}, "k": "□ ＝ 1,487 × 0.62 で求める。1,500 × 0.6 ＝ 900 とみて 900 前後，正確には約 921.9。", "r": "問93"}, {"no": 94, "ch": 7, "title": "0.48 で戻す概算", "d": 1, "n": 5, "a": "オ", "x": {"イ": "0.48 を 4.8 と見て桁を1つ少なくした", "ウ": "割るべきところを掛けた（2,915 × 0.48）", "エ": "掛け算を戻すのに割らずに引いた（2,915 － 0.48）"}, "k": "□ ＝ 2,915 ÷ 0.48 で求める。0.48 を 0.5 とみると 2,915 ÷ 0.5 ＝ 2,915 × 2 ＝ 5,830 で，割る数を少し大きく見たぶん真の値はそれより大きく，約 6,073。", "r": "問94"}, {"no": 95, "ch": 7, "title": "割られる数の概算", "d": 1, "n": 5, "a": "オ", "x": {"ア": "割り算の□を戻すのに掛けずに割った（318 ÷ 26.4）", "イ": "割り算を引き算と取り違え，318 － 26.4 とした", "ウ": "掛けるべきところを足した（318 ＋ 26.4）", "エ": "26.4 を 2.64 と見て桁を1つ少なくした"}, "k": "□ ＝ 318 × 26.4 で求める。300 × 26.4 ＝ 7,920 に 18 × 26.4 ≒ 475 を足して約 8,395。", "r": "問95"}, {"no": 96, "ch": 7, "title": "百分率の概算", "d": 2, "n": 5, "a": "オ", "x": {"ア": "% を小数に直さず 18.7 で割った", "イ": "基準を取り違え，563 の 18.7% を求めた", "エ": "割合の逆算を増加と取り違え，563 を 18.7% 増やした"}, "k": "□ ＝ 563 ÷ 0.187 で求める。0.187 を 0.2 とみると 563 ÷ 0.2 ＝ 2,815 で，割る数を大きく見たぶん真の値はそれより大きく，約 3,011。", "r": "問96"}, {"no": 97, "ch": 7, "title": "小数で割る数の概算", "d": 2, "n": 5, "a": "エ", "x": {"ア": "割る向きを逆にした（0.071 ÷ 2.95）", "イ": "割る数の□なのに 2.95 × 0.071 と掛けた", "オ": "小数の割り算で小数点の位置を1つずらし，桁を1つ多くした"}, "k": "□ は割る数なので □ ＝ 2.95 ÷ 0.071 で求める。3 ÷ 0.07 ＝ 300 ÷ 7 ≒ 43 とみて 40 前後，正確には約 41.5。", "r": "問97"}, {"no": 98, "ch": 7, "title": "増加率の逆算の概算", "d": 2, "n": 5, "a": "エ", "x": {"イ": "1.18 を 11.8 と見て桁を1つ少なくした", "ウ": "増えた分（5,327 の 18%）だけを求めた", "オ": "割るべきところを掛けた（5,327 × 1.18）"}, "k": "□ ＝ 5,327 ÷ 1.18 で求める。5,327 を 5,400，1.18 を 1.2 とみると 5,400 ÷ 1.2 ＝ 4,500 で，正確には約 4,514。", "r": "問98"}, {"no": 99, "ch": 7, "title": "何%にあたるかの概算", "d": 2, "n": 5, "a": "ウ", "x": {"ア": "割合を百分率に直す × 100 を忘れた", "エ": "基準を取り違えて 6,840 ÷ 1,215 とした", "オ": "割るべきところを掛けた（1,215 × 6,840 ÷ 100）"}, "k": "□% ＝ 1,215 ÷ 6,840 なので □ ＝ 1,215 ÷ 6,840 × 100。", "r": "問99"}, {"no": 100, "ch": 7, "title": "2段の概算", "d": 3, "n": 5, "a": "ウ", "x": {"ア": "割る向きを逆にした（47.6 ÷ (3,184 × 2.9)）", "イ": "× 2.9 を戻すときに割ってしまった（3,184 ÷ 2.9 ÷ 47.6）", "エ": "概算で 0 を1つ多く付けた（桁の取り違え）", "オ": "割る数の□を通常の向きで戻し，3,184 × 47.6 ÷ 2.9 とした"}, "k": "かっこの中を先に計算する式なので，外側から戻す。× 2.9 を戻すと 3,184 ÷ □ ＝ 47.6 ÷ 2.9，□ は割る数なので □ ＝ 3,184 × 2.9 ÷ 47.6。", "r": "問100"}];
+  var LABELS = ["ア", "イ", "ウ", "エ", "オ", "カ", "キ", "ク", "ケ", "コ"];
+  var U = CFG.unit;
+  // v1 と同じキー・形式（答え：{問の通し番号: 記号}）。v2 で足す記録は別キー（CFG.key2）：
+  //   lr … 前回の答え合わせの結果（1 正解／0 不正解／-1 未回答。「間違えた問題だけ」に使う）
+  //   j  … 判定済みの問 {問番号: 答え合わせした時の答え（未回答は ""）}。今の答えが同じ問だけ ○×・学びの欄を出す
+  //   retry … 解き直し中の問番号の並び、rounds … 周回の記録
+  var answers = {}, times = {}, st = { lr: {}, retry: null, rounds: [], j: {} };
+  var view = 0;
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v && typeof v === "object" ? v : d; } catch (e) { return d; } }
+  answers = load(CFG.key, {});
+  if (CFG.keyT) times = load(CFG.keyT, {});
+  st = load(CFG.key2, st);
+  if (!st.lr) st.lr = {};
+  if (!st.rounds) st.rounds = [];
+  if (!st.j || typeof st.j !== "object") st.j = {};
+  function save() {
+    try {
+      localStorage.setItem(CFG.key, JSON.stringify(answers));
+      if (CFG.keyT) localStorage.setItem(CFG.keyT, JSON.stringify(times));
+      localStorage.setItem(CFG.key2, JSON.stringify(st));
+    } catch (e) {}
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); }
+  // べき乗 x^n を上付き文字に（本の build_epub.py の SUP_RE と同じ書き方。小数の指数 e^－1.5 も）
+  var SUP = /\^(\([^)]*\)|（[^）]*）|－?[0-9A-Za-zρ]+(?:\.[0-9]+)?)/g;
+  function rich(s) { return esc(s).replace(SUP, function (_, x) { return "<sup>" + x.replace(/^[(（]|[)）]$/g, "") + "</sup>"; }); }
+  // 要点の頭の見出し：「考え方：」は外す、「速解き：」は小見出し
+  function pointHtml(k) {
+    if (k.indexOf("考え方：") === 0) return rich(k.slice(4));
+    if (k.indexOf("速解き：") === 0) return "<span class=\"kh\">速解き</span>" + rich(k.slice(4));
+    return rich(k);
+  }
+  function fmt(t, o) { return t.replace(/\{(\w+)\}/g, function (_, k) { return o[k] === undefined ? "" : o[k]; }); }
+  function $(id) { return document.getElementById(id); }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 
-  var root = document.getElementById("chapters");
-  var rows = {};
-  CHAPTERS.forEach(function (name, ci) {
-    var sec = document.createElement("section"); sec.className = "ch"; sec.dataset.ch = ci + 1;
+  var CH = CFG.chapters.map(function (x) { return x.c; });
+  var CHN = {}; CFG.chapters.forEach(function (x) { CHN[x.c] = x.name; });
+  var byNo = {}; DATA.forEach(function (p) { byNo[p.no] = p; });
+  var total = DATA.length;
+  if (CFG.sticky) document.body.classList.add("sticky");
+
+  var tabs = $("tabs");
+  if (CFG.tabs) {
+    tabs.hidden = false;
+    tabs.innerHTML = "<button data-view=\"0\" aria-pressed=\"true\">全" + U + "</button>" + CH.map(function (c) { return "<button data-view=\"" + c + "\" aria-pressed=\"false\">第" + c + U + "</button>"; }).join("");
+  }
+
+  var root = $("chapters");
+  var rows = {}, secs = {};
+  CH.forEach(function (c) {
+    var sec = document.createElement("section"); sec.className = "ch"; sec.dataset.ch = c; secs[c] = sec;
     var h = document.createElement("h2");
-    h.innerHTML = "<span>第" + (ci + 1) + "章　" + name + "</span><span><span class=\"chscore\" id=\"chscore" + (ci + 1) + "\"></span> <button class=\"chcheck\" data-ch=\"" + (ci + 1) + "\">この章を答え合わせ</button> <button class=\"chreset\" data-ch=\"" + (ci + 1) + "\">章をクリア</button></span>";
+    h.innerHTML = "<span>" + esc(fmt(CFG.secHead, { c: c, name: CHN[c] })) + "</span><span><span class=\"chscore\" id=\"chscore" + c + "\"></span> <button class=\"chcheck\" data-ch=\"" + c + "\">この" + U + "を答え合わせ</button> <button class=\"chreset\" data-ch=\"" + c + "\">" + U + "をクリア</button></span>";
     sec.appendChild(h);
-    DATA.filter(function (p) { return p.ch === ci + 1; }).forEach(function (p) {
-      var row = document.createElement("div"); row.className = "row"; row.id = "q" + p.no;
+    if (CFG.summary) { var sm = document.createElement("div"); sm.className = "sum"; sm.id = "sum" + c; sec.appendChild(sm); }
+    DATA.filter(function (p) { return p.ch === c; }).forEach(function (p) {
+      var row = document.createElement("div"); row.className = "row" + (CFG.timer ? " tmrow" : ""); row.id = "q" + p.no;
       var stars = "★".repeat(p.d) + "☆".repeat(3 - p.d);
+      var aria = fmt(CFG.ariaLabel, p);
       var ch = LABELS.slice(0, p.n).map(function (l) {
-        return "<button data-no=\"" + p.no + "\" data-l=\"" + l + "\" aria-pressed=\"false\" aria-label=\"問" + p.no + " " + l + "\">" + l + "</button>";
+        return "<button data-no=\"" + p.no + "\" data-l=\"" + l + "\" aria-pressed=\"false\" aria-label=\"" + esc(aria) + " " + l + "\">" + l + "</button>";
       }).join("");
-      row.innerHTML = "<div class=\"no\">問" + p.no + "</div><div class=\"ttl\">" + p.title + "<span class=\"d\">" + stars + "</span></div><div class=\"choices\">" + ch + "</div><div class=\"mark\"></div>";
+      var ttl = (p.g ? "<span class=\"d\">" + esc(p.g) + "</span> " : "") + esc(p.title) + "<span class=\"d\">" + stars + "</span>" + (CFG.timer ? "<span class=\"tp\">型：" + esc(p.tip) + "</span>" : "");
+      var tm = CFG.timer ? "<button class=\"tm\" data-tm=\"" + p.no + "\" aria-pressed=\"false\" aria-label=\"" + esc(aria) + " 目安60秒以内で解けた\">60秒以内</button>" : "";
+      row.innerHTML = "<div class=\"no\">" + esc(fmt(CFG.rowLabel, p)) + "</div><div class=\"ttl\">" + ttl + "</div><div class=\"choices\">" + ch + "</div>" + tm + "<div class=\"mark\"></div><div class=\"learn\"></div>";
       sec.appendChild(row);
       rows[p.no] = row;
     });
     root.appendChild(sec);
   });
 
+  // ---- 判定済み：答え合わせの時点の答えと今の答えが同じ問だけ（あとから答えた・変えた問は次の答え合わせまで出さない）
+  function judged(no) { return has(st.j, no) && st.j[no] === (answers[no] || ""); }
+  function anyJudged() { for (var k in st.j) if (has(st.j, k) && byNo[k]) return true; return false; }
+
+  // ---- 表示の絞り込み（章タブ・未回答だけ・間違えた問題だけ）
+  var onlyUnanswered = false;
+  function retrySet() { var s = {}; (st.retry || []).forEach(function (n) { s[n] = 1; }); return s; }
+  function visibleRow(no) { var r = rows[no]; return r && !r.hidden && !r.closest("section").hidden; }
+  function applyView() {
+    var rs = st.retry ? retrySet() : null;
+    CH.forEach(function (c) {
+      var vis = 0;
+      DATA.forEach(function (p) {
+        if (p.ch !== c) return;
+        var show = (!rs || rs[p.no]) && (!onlyUnanswered || !answers[p.no]);
+        rows[p.no].hidden = !show;
+        if (show) vis++;
+      });
+      secs[c].hidden = !(view === 0 || view === c) || (rs && vis === 0);
+    });
+    if (CFG.tabs) tabs.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", (+b.dataset.view === view) ? "true" : "false"); });
+    var nWrong = Object.keys(st.lr).filter(function (k) { return st.lr[k] === 0 && byNo[k]; }).length;
+    var br = $("btnRetry"), bn = $("retryBanner");
+    if (st.retry) {
+      br.disabled = false; br.textContent = "すべての問題を表示"; br.setAttribute("aria-pressed", "true");
+      bn.hidden = false;
+      var jn = 0, jok = 0;
+      st.retry.forEach(function (n) { if (byNo[n] && answers[n] && judged(n)) { jn++; if (answers[n] === byNo[n].a) jok++; } });
+      if (jn) {
+        bn.className = "banner done";
+        bn.textContent = "解き直し：" + jn + "問中" + jok + "問正解" + (jn < st.retry.length ? "（まだ答え合わせしていない問が" + (st.retry.length - jn) + "問）" : "") + "。"
+          + (jok < jn ? "×の問は本の解説で確かめて選び直し、もう一度答え合わせできます。" : "")
+          + "「すべての問題を表示」で全問に戻れます。";
+      } else {
+        bn.className = "banner";
+        bn.textContent = "間違えた" + st.retry.length + "問だけを表示中。解き直したら「全部を答え合わせ」。";
+      }
+    } else {
+      br.disabled = nWrong === 0; br.textContent = "間違えた問題だけ" + (nWrong ? "（" + nWrong + "問）" : ""); br.setAttribute("aria-pressed", "false");
+      bn.hidden = true;
+    }
+    var bf = $("btnFilter");
+    bf.disabled = !!st.retry;
+    bf.setAttribute("aria-pressed", onlyUnanswered ? "true" : "false");
+    bf.textContent = onlyUnanswered ? "すべて表示" : "未回答だけ表示";
+  }
+
   function render() {
     var done = 0;
     DATA.forEach(function (p) {
       var row = rows[p.no], a = answers[p.no];
       row.querySelectorAll(".choices button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.l === a ? "true" : "false"); });
+      if (CFG.timer) row.querySelector(".tm").setAttribute("aria-pressed", times[p.no] ? "true" : "false");
       row.classList.toggle("answered", !!a);
       if (a) done++;
     });
-    document.getElementById("done").textContent = done;
-    document.getElementById("fill").style.width = (done / DATA.length * 100) + "%";
-    if (document.body.classList.contains("checked")) check(true, null, true);
+    $("done").textContent = done;
+    $("fill").style.width = (done / total * 100) + "%";
+    paint();
+    applyView();
+    renderRounds();
   }
 
-  function check(silent, onlyCh, keep) {
-    if (keep) { } else if (onlyCh) { checkedChapters[onlyCh] = true; } else { CHAPTERS.forEach(function (_, i) { checkedChapters[i + 1] = true; }); }
-    var ok = 0, chOk = {}, chN = {};
+  function extra(p) {
+    if (CFG.markExtra === "back") return "　戻る章：" + p.back;
+    if (CFG.markExtra === "check_expl") return "　解説で確認してください";
+    if (CFG.markExtra === "tip_back") return "　型：" + p.tip + "　戻る章：" + p.back;
+    return "";
+  }
+  function learnHtml(p, a) {
+    var h = "";
+    var note = p.x && p.x[a];
+    if (note) h += "<p class=\"lh\">あなたが選んだ <b>" + a + "</b> は、なぜ違う？</p><p class=\"lt\">" + rich(note) + "</p>";
+    if (p.k) h += "<p class=\"lh\">正解 <b>" + p.a + "</b> の要点</p><p class=\"lt\">" + pointHtml(p.k) + "</p>";
+    h += "<p class=\"ref\">くわしい解説は本の " + esc(p.r) + (p.pg ? "（紙の本は p." + p.pg + "）" : "");
+    // Kindle 版に「解説へ飛ぶ表」がある巻（CFG.jump）は、Kindle での開き方を添える
+    if (CFG.jump && p.j) h += "<span class=\"kd\">Kindle：目次 →「解説へ飛ぶ表」→ <b>" + esc(p.j) + "</b></span>";
+    h += "</p>";
+    return h;
+  }
+
+  // ---- 判定済みの問の ○×・学びの欄・正解の印、章ごとの点数、上の点数を描く（判定は st.j だけを見る）
+  var anyJudgedCache = false;
+  function paint() {
+    anyJudgedCache = anyJudged();
+    var tot = { n: 0, ok: 0, pend: 0 }, chs = {};
+    CH.forEach(function (c) { chs[c] = { judged: false, n: 0, ok: 0, t: 0, all: 0 }; });
     DATA.forEach(function (p) {
-      var row = rows[p.no], a = answers[p.no], m = row.querySelector(".mark");
-      row.classList.remove("ok", "ng", "none");
-      if (!checkedChapters[p.ch]) { return; }
-      chN[p.ch] = (chN[p.ch] || 0) + 1; chOk[p.ch] = chOk[p.ch] || 0;
-      if (!a) { row.classList.add("none"); m.textContent = "未回答"; }
-      else if (a === p.a) { row.classList.add("ok"); m.textContent = "○ 正解"; ok++; chOk[p.ch]++; }
-      else { row.classList.add("ng"); m.textContent = "× 正解は " + p.a + "（あなたの答え：" + a + "）"; }
+      var row = rows[p.no], a = answers[p.no] || "", m = row.querySelector(".mark"), L = row.querySelector(".learn"), cs = chs[p.ch];
+      var cls = "", mt = "", lh = "";
+      cs.all++;
+      if (judged(p.no)) {
+        cs.judged = true;
+        if (!a) { cls = "none"; mt = "未回答" + extra(p); }
+        else {
+          cs.n++; tot.n++;
+          if (CFG.timer && times[p.no]) cs.t++;
+          if (a === p.a) { cls = "ok"; mt = "○ 正解"; cs.ok++; tot.ok++; }
+          else { cls = "ng"; mt = "× 正解は " + p.a + "（あなたの答え：" + a + "）" + extra(p); lh = learnHtml(p, a); }
+        }
+      } else if (a && anyJudgedCache) { tot.pend++; }
+      row.classList.toggle("ok", cls === "ok"); row.classList.toggle("ng", cls === "ng"); row.classList.toggle("none", cls === "none");
+      if (m.textContent !== mt) m.textContent = mt;
+      if (L.dataset.h !== lh) { L.innerHTML = lh; L.dataset.h = lh; }
+      row.querySelectorAll(".choices button").forEach(function (b) { b.classList.toggle("right", (cls === "ok" || cls === "ng") && b.dataset.l === p.a); });
     });
-    var checkedN = 0;
-    CHAPTERS.forEach(function (_, i) { var el = document.getElementById("chscore" + (i + 1)); if (checkedChapters[i + 1]) { el.textContent = chOk[i + 1] + "/" + chN[i + 1] + " 正解"; checkedN += chN[i + 1]; } else { el.textContent = ""; } });
-    var s = document.getElementById("score"); s.textContent = "正解 " + ok + "/" + checkedN; s.classList.remove("hidden-score");
-    document.body.classList.add("checked");
-    document.getElementById("btnHide").hidden = false;
-    if (!silent) window.scrollTo({ top: 0 });
-  }
-  function hide() {
-    checkedChapters = {};
-    document.body.classList.remove("checked");
-    document.getElementById("score").classList.add("hidden-score");
-    document.getElementById("btnHide").hidden = true;
-    CHAPTERS.forEach(function (_, i) { document.getElementById("chscore" + (i + 1)).textContent = ""; });
+    CH.forEach(function (c) {
+      var el = $("chscore" + c), cs = chs[c];
+      el.textContent = !cs.judged ? "" : "答えた" + cs.n + "問中" + cs.ok + "問正解（全" + cs.all + "問）" + (CFG.timer ? "　60秒以内 " + cs.t + "/" + cs.all : "");
+      summary(c, cs.judged);
+    });
+    var s = $("score");
+    if (anyJudgedCache) {
+      s.innerHTML = "答えた" + tot.n + "問中" + tot.ok + "問正解（全" + total + "問）" + (tot.pend ? " <span class=\"pend\">あとから答えた" + tot.pend + "問は次の答え合わせで判定</span>" : "");
+      s.classList.remove("hidden-score");
+    } else { s.textContent = ""; s.classList.add("hidden-score"); }
+    document.body.classList.toggle("checked", anyJudgedCache);
+    $("btnHide").hidden = !anyJudgedCache;
   }
 
+  // ---- 答え合わせ：その時点の答えを判定済みとして覚える。そのあと最初の×の問へ移る（#q で戻った問があればその問）
+  var lastJump = 0;
+  function check(onlyCh) {
+    DATA.forEach(function (p) {
+      if (onlyCh && p.ch !== onlyCh) return;
+      var a = answers[p.no] || "";
+      st.j[p.no] = a;
+      st.lr[p.no] = !a ? -1 : (a === p.a ? 1 : 0);
+    });
+    save();
+    render();
+    var target = null;
+    if (lastJump && byNo[lastJump] && (!onlyCh || byNo[lastJump].ch === onlyCh) && visibleRow(lastJump)) target = lastJump;
+    if (!target) {
+      var first = DATA.filter(function (p) { return (!onlyCh || p.ch === onlyCh) && rows[p.no].classList.contains("ng") && visibleRow(p.no); })[0];
+      if (first) target = first.no;
+    }
+    if (target) { scrollToRow(target, target === lastJump); lastJump = 0; }
+    else if (onlyCh) secs[onlyCh].scrollIntoView({ block: "start" });
+    else window.scrollTo({ top: 0 });
+  }
+
+  function summary(c, on) {
+    if (!CFG.summary) return;
+    var el = $("sum" + c);
+    if (!on) { if (el.innerHTML) el.innerHTML = ""; return; }
+    // 判定済みの答えだけで数える（あとから答えた問は、次の答え合わせまで正解に数えない）
+    function good(p) { return judged(p.no) && answers[p.no] === p.a; }
+    var h = "";
+    if (CFG.summary === "groups") {
+      var G = {}, GN = {}, back = {}, order = CFG.groupOrder ? CFG.groupOrder.slice() : [];
+      DATA.forEach(function (p) { if (p.ch === c && order.indexOf(p.g) < 0) order.push(p.g); });
+      DATA.forEach(function (p) {
+        if (p.ch !== c) return;
+        GN[p.g] = (GN[p.g] || 0) + 1; G[p.g] = G[p.g] || 0;
+        if (good(p)) G[p.g]++;
+        else back[p.back] = (back[p.back] || 0) + 1;
+      });
+      h = "<b>分野別の正答数</b>　" + order.filter(function (g) { return GN[g]; }).map(function (g) { return esc(g) + " " + (G[g] || 0) + "/" + GN[g]; }).join("　");
+      var keys = Object.keys(back).sort();
+      if (keys.length) h += "<br><b>復習に戻る章</b>（間違い・未回答・未判定の問の戻る先）<ul>" + keys.map(function (k) { return "<li>" + esc(k) + "（" + back[k] + "問）</li>"; }).join("") + "</ul>";
+      else h += "<br>全問正解です。";
+    } else if (CFG.summary === "badlist") {
+      var bad = [];
+      DATA.forEach(function (p) { if (p.ch === c && !good(p)) bad.push(p.q); });
+      h = bad.length ? "<b>解説で確認する問</b>（間違い・未回答・未判定）：問" + bad.join("，問") : "全問正解です。";
+    } else if (CFG.summary === "types") {
+      var T = [], TI = {}, bk = {}, fastOk = 0, n = 0;
+      DATA.forEach(function (p) {
+        if (p.ch !== c) return;
+        if (!(p.tip in TI)) { TI[p.tip] = { n: 0, ok: 0, t: 0, tok: 0 }; T.push(p.tip); }
+        var r = TI[p.tip]; r.n++; n++;
+        var g = good(p);
+        if (g) r.ok++;
+        if (times[p.no]) r.t++;
+        if (g && times[p.no]) { r.tok++; fastOk++; }
+        if (!g) bk[p.back] = (bk[p.back] || 0) + 1;
+      });
+      h = "<b>型ごとの結果</b>（正解／60秒以内に解けた／正解かつ60秒以内）<table><tr><th class=\"l\">型</th><th>問数</th><th>正解</th><th>60秒以内</th><th>正解かつ60秒以内</th></tr>"
+        + T.map(function (t) { var r = TI[t]; return "<tr><td class=\"l\">" + esc(t) + "</td><td>" + r.n + "</td><td>" + r.ok + "</td><td>" + r.t + "</td><td>" + r.tok + "</td></tr>"; }).join("")
+        + "</table>";
+      var weak = T.filter(function (t) { return TI[t].tok < TI[t].n; });
+      h += "<br><b>この章の「正解かつ60秒以内」</b>　" + fastOk + "/" + n;
+      if (weak.length) h += "<br><b>練習し直す型</b>（正解かつ60秒以内になっていない型）：" + weak.map(esc).join("、");
+      var ks = Object.keys(bk).sort();
+      if (ks.length) h += "<br><b>復習に戻る章</b>（間違い・未回答・未判定の問の戻る先）<ul>" + ks.map(function (k) { return "<li>" + esc(k) + "（" + bk[k] + "問）</li>"; }).join("") + "</ul>";
+      else h += "<br>全問正解です。";
+    }
+    if (el.innerHTML !== h) el.innerHTML = h;
+  }
+
+  // 結果を隠す：判定済みの印を消す（「間違えた問題だけ」に使う前回の結果は残す）
+  function hide() { st.j = {}; save(); render(); }
+
+  // ---- 周回の記録
+  function today() { var d = new Date(); return d.getFullYear() + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + ("0" + d.getDate()).slice(-2); }
+  function tally() {
+    var r = { ok: 0, n: total, ans: 0, t: 0, ch: [] }, cm = {};
+    CH.forEach(function (c) { cm[c] = [c, 0, 0, 0]; r.ch.push(cm[c]); });   // [章・回, 正解, 問数, 答えた数]
+    DATA.forEach(function (p) {
+      var a = answers[p.no]; cm[p.ch][2]++;
+      if (a) { r.ans++; cm[p.ch][3]++; }
+      if (a === p.a) { r.ok++; cm[p.ch][1]++; }
+      if (CFG.timer && times[p.no]) r.t++;
+    });
+    if (!CFG.timer) delete r.t;
+    return r;
+  }
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  function chCell(r, c) {
+    var x = (r.ch || []).filter(function (y) { return y[0] === c; })[0];
+    if (!x) return "－";
+    if (x[3] === 0) return "<span class=\"sm\">－</span>";
+    return "<b>" + x[1] + "</b>/" + x[2] + (x[3] !== undefined && x[3] < x[2] ? "<br><span class=\"sm\">答えた" + x[3] + "</span>" : "");
+  }
+  function ansNote(r) { return r.ans !== undefined && r.ans < r.n ? "答えた" + r.ans + "問" : ""; }
+  function renderRounds() {
+    var R = st.rounds, cur = tally(), h = "", k = R.length;
+    var last = R[k - 1];
+    $("roundsSum").textContent = k ? "第" + (k + 1) + "周・前回 " + last.ok + "/" + last.n + (ansNote(last) ? "（" + ansNote(last) + "）" : "") : "まだ記録なし（第1周：回答 " + cur.ans + "/" + total + "）";
+    if (k && U === "回") {
+      // 回の巻：回ごとの点数を最初から表で見せる（1回分だけ解いた周も、その回の点数で比べられる）
+      h += "<div class=\"scroll\"><table class=\"mx\"><tr><th class=\"l\">周</th><th>日付</th>" + CH.map(function (c) { return "<th>第" + c + U + "</th>"; }).join("") + "<th>計</th></tr>";
+      R.forEach(function (r, i) {
+        h += "<tr><td class=\"l\">第" + (i + 1) + "周</td><td>" + esc(String(r.d).slice(5)) + "</td>" + CH.map(function (c) { return "<td>" + chCell(r, c) + "</td>"; }).join("")
+          + "<td><b>" + r.ok + "</b>/" + r.n + (ansNote(r) ? "<br><span class=\"sm\">" + ansNote(r) + "</span>" : "") + "</td></tr>";
+      });
+      h += "<tr class=\"now\"><td class=\"l\">第" + (k + 1) + "周</td><td colspan=\"" + (CH.length + 2) + "\" style=\"text-align:left\">途中（回答 " + cur.ans + "/" + total + "）</td></tr></table></div>";
+      h += "<p class=\"hint\">「－」はその周に答えなかった" + U + "です。</p>";
+    } else if (k) {
+      h += "<table><tr><th>周</th><th>日付</th><th>正解</th></tr>";
+      R.forEach(function (r, i) {
+        var p = R[i - 1];
+        var comparable = i && r.ans === r.n && p.ans === p.n;   // 両方とも全問に答えた周どうしだけ増減を出す
+        var diff = comparable ? r.ok - p.ok : null;
+        var dd = diff === null ? "" : (diff > 0 ? " <span class=\"up\">+" + diff + "</span>" : diff < 0 ? " <span class=\"down\">" + diff + "</span>" : " <span class=\"up\">±0</span>");
+        h += "<tr><td class=\"n\">第" + (i + 1) + "周</td><td class=\"n\">" + esc(r.d) + "</td><td class=\"n\"><b>" + r.ok + "</b>/" + r.n + "（" + pct(r.ok, r.n) + "%）" + dd
+          + (ansNote(r) ? "<br><span class=\"sm\">" + ansNote(r) + "（正解率は答えた問の " + pct(r.ok, r.ans) + "%）</span>" : "")
+          + (r.t !== undefined ? "<br><span class=\"sm\">60秒以内 " + r.t + "</span>" : "") + "<div class=\"bar\"><i style=\"width:" + pct(r.ok, r.n) + "%\"></i></div></td></tr>";
+      });
+      h += "<tr class=\"now\"><td class=\"n\">第" + (k + 1) + "周</td><td class=\"n\">解いている途中</td><td class=\"n\">回答 " + cur.ans + "/" + total + "</td></tr></table>";
+      h += "<details><summary>" + U + "ごとの正解数を見る</summary><div class=\"scroll\"><table><tr><th class=\"l\">" + U + "</th>" + R.map(function (r, i) { return "<th>第" + (i + 1) + "周</th>"; }).join("") + "</tr>";
+      CH.forEach(function (c) {
+        h += "<tr><td class=\"l\">" + esc(fmt(CFG.secHead, { c: c, name: CHN[c] })) + "</td>" + R.map(function (r) { return "<td>" + chCell(r, c) + "</td>"; }).join("") + "</tr>";
+      });
+      h += "</table></div></details>";
+    } else {
+      h = "<p class=\"hint\" style=\"margin:0\">まだ記録はありません（いま第1周：回答 " + cur.ans + "/" + total + "）。</p>";
+    }
+    var rb = $("roundsBody");
+    if (rb.dataset.h !== h) {
+      var op = Array.prototype.map.call(rb.querySelectorAll("details"), function (d) { return d.open; });
+      rb.innerHTML = h; rb.dataset.h = h;
+      Array.prototype.forEach.call(rb.querySelectorAll("details"), function (d, i) { if (op[i]) d.open = true; });
+    }
+  }
+  $("btnNext").addEventListener("click", function () {
+    var r = tally();
+    if (!r.ans) { $("roundsMsg").textContent = "まだ答えが入っていません。"; return; }
+    var k = st.rounds.length + 1;
+    if (!confirm("今の答え（答えた" + r.ans + "問中" + r.ok + "問正解・全" + r.n + "問）を第" + k + "周の記録（" + today() + "）に残し、" + total + "問の答え" + (CFG.timer ? "と60秒の記録" : "") + "をすべて空にします。よろしいですか？")) return;
+    r.d = today();
+    st.rounds.push(r);
+    answers = {}; if (CFG.timer) times = {};
+    st.lr = {}; st.j = {}; st.retry = null; onlyUnanswered = false;
+    save(); render();
+    $("roundsMsg").textContent = "第" + k + "周を記録しました。第" + (k + 1) + "周を始めましょう。";
+    $("rounds").open = true;
+    $("rounds").scrollIntoView({ block: "start" });
+  });
+
+  // ---- 操作
+  var toastTimer = null;
+  function toast(t) { var el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 6000); }
+  if (CFG.tabs) tabs.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    view = +b.dataset.view; applyView();
+  });
   root.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.no) {
       var no = b.dataset.no;
       answers[no] = (answers[no] === b.dataset.l) ? undefined : b.dataset.l;
       if (!answers[no]) delete answers[no];
+      delete st.j[no];   // 答えを変えた問は判定を外す（次の答え合わせで判定）
+      save(); render();
+    } else if (b.dataset.tm) {
+      var k = b.dataset.tm;
+      if (times[k]) delete times[k]; else times[k] = 1;
       save(); render();
     } else if (b.classList.contains("chcheck")) {
-      check(true, +b.dataset.ch);
-      b.closest("section").scrollIntoView({ block: "start" });
+      check(+b.dataset.ch);
     } else if (b.classList.contains("chreset")) {
       var c = +b.dataset.ch;
-      if (!confirm("第" + c + "章の答えをすべて消します。よろしいですか？")) return;
-      DATA.forEach(function (p) { if (p.ch === c) delete answers[p.no]; });
+      if (!confirm("第" + c + U + "の答え" + (CFG.timer ? "と60秒の記録" : "") + "をすべて消します。よろしいですか？")) return;
+      DATA.forEach(function (p) { if (p.ch === c) { delete answers[p.no]; delete times[p.no]; delete st.lr[p.no]; delete st.j[p.no]; } });
       save(); render();
     }
   });
-  document.getElementById("btnCheck").addEventListener("click", function () { check(false); });
-  document.getElementById("btnHide").addEventListener("click", hide);
-  document.getElementById("btnFilter").addEventListener("click", function () {
-    var on = document.body.classList.toggle("only-unanswered");
-    this.setAttribute("aria-pressed", on ? "true" : "false");
-    this.textContent = on ? "すべて表示" : "未回答だけ表示";
+  $("btnCheck").addEventListener("click", function () { check(0); });
+  $("btnHide").addEventListener("click", function () { hide(); });
+  $("btnFilter").addEventListener("click", function () { onlyUnanswered = !onlyUnanswered; applyView(); });
+  $("btnRetry").addEventListener("click", function () {
+    if (st.retry) { st.retry = null; save(); applyView(); window.scrollTo({ top: 0 }); return; }
+    var list = DATA.filter(function (p) { return st.lr[p.no] === 0; }).map(function (p) { return p.no; });
+    if (!list.length) return;
+    if (!confirm("前回の答え合わせで間違えた" + list.length + "問の答えを空にして、その問だけを表示します。正解した問の答えはそのまま残ります。よろしいですか？")) return;
+    list.forEach(function (n) { delete answers[n]; delete st.j[n]; });
+    st.retry = list; onlyUnanswered = false;
+    save(); render();
+    window.scrollTo({ top: 0 });
   });
-  document.getElementById("btnReset").addEventListener("click", function () {
-    if (!confirm("100問すべての答えを消します。よろしいですか？")) return;
-    answers = {}; save(); hide(); render();
+  $("btnReset").addEventListener("click", function () {
+    if (!confirm(total + "問すべての答え" + (CFG.timer ? "と60秒の記録" : "") + "を消します。周回の記録（" + st.rounds.length + "周分）と前回の答え合わせの結果も消えます。よろしいですか？")) return;
+    answers = {}; times = {}; st = { lr: {}, retry: null, rounds: [], j: {} }; onlyUnanswered = false;
+    save(); render();
   });
-  document.getElementById("total").textContent = DATA.length;
+
+  // ---- 本の解説からの戻り（URL の #q<問番号> でその問へスクロールして少し目立たせる）
+  function headerOffset() {
+    var hb = document.querySelector("header.bar"), off = 8;
+    if (hb && getComputedStyle(hb).position === "sticky") off += hb.getBoundingClientRect().height;
+    return off;
+  }
+  var jumpTimer = null;
+  function scrollToRow(no, flash) {
+    var row = rows[no];
+    window.scrollTo(0, Math.max(0, row.getBoundingClientRect().top + window.scrollY - headerOffset()));
+    if (flash) {
+      Array.prototype.forEach.call(document.querySelectorAll(".row.jumped"), function (r) { r.classList.remove("jumped"); });
+      row.classList.add("jumped");
+      clearTimeout(jumpTimer);
+      jumpTimer = setTimeout(function () { row.classList.remove("jumped"); }, 6000);
+    }
+  }
+  function jumpTo(no, flash) {
+    var row = rows[no];
+    if (!row) return false;
+    var changed = false, said = [];
+    if (st.retry && st.retry.indexOf(no) < 0) { st.retry = null; save(); changed = true; said.push("解き直しを終えて、全問の表示に戻しました"); }   // 解き直し中で隠れている問なら全問表示に戻す
+    if (onlyUnanswered && answers[no]) { onlyUnanswered = false; changed = true; said.push("「未回答だけ表示」を解除しました"); }
+    if (CFG.tabs && view !== 0 && view !== byNo[no].ch) { view = byNo[no].ch; changed = true; }
+    if (changed) applyView();
+    if (said.length && flash) toast(said.join("。") + "（問" + (byNo[no].q || no) + "を出すため）。");
+    scrollToRow(no, flash);
+    lastJump = no;
+    return true;
+  }
+  function hashNo(h) { var m = /^#q(\d+)$/.exec(h || ""); return m ? +m[1] : 0; }
+  // 合わせ終えたら URL から #q.. を外す（同じ「この問へ戻る」をもう一度開いたときも hashchange が起きて、その問へ移るように）
+  function dropHash() { try { if (location.hash && history.replaceState) history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+  var pendingNo = 0;
+  function onHash(flash) {
+    var no = hashNo(location.hash);
+    if (!no || !rows[no]) return;
+    jumpTo(no, flash);
+    pendingNo = no;
+    dropHash();
+  }
+  window.addEventListener("hashchange", function () { onHash(true); });
+  // 戻る・進むでページが復元されたとき（hashchange が来ない）も合わせ直す
+  window.addEventListener("pageshow", function (e) { if (e.persisted && hashNo(location.hash)) onHash(true); });
+  $("total").textContent = total;
   render();
+  if (hashNo(location.hash) && rows[hashNo(location.hash)]) {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    onHash(true);
+    // 文字（Web フォント）の読み込みで位置がずれるので、読み込み後にもう一度合わせる
+    var realign = function () { if (pendingNo) scrollToRow(pendingNo, false); };
+    window.addEventListener("load", realign);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(realign);
+    setTimeout(function () { pendingNo = 0; }, 4000);
+  }
 })();
 </script>
-
 </body>
 </html>
